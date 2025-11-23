@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvioAI - Invoice Detail</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'corporate-blue': '#1e40af',
+                        'success-green': '#10b981',
+                        'warning-amber': '#f59e0b',
+                        'error-red': '#ef4444',
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+        .hover-scale:hover {
+            transform: scale(1.02);
+        }
+        @media print {
+            .no-print {
+                display: none;
+            }
+            .print-only {
+                display: block;
+            }
+        }
+        .signature-pad {
+            position: relative;
+            border: 1px dashed #ccc;
+            border-radius: 0.375rem;
+        }
+        .signature-pad canvas {
+            width: 100%;
+            height: 100%;
+        }
+        /* Modal styles */
+        .modal {
+            transition: opacity 0.25s ease;
+        }
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <button id="sidebar-toggle" class="md:hidden p-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="menu" class="w-6 h-6 text-gray-600"></i>
+                </button>
+                <div class="flex items-center">
+                    <span class="text-corporate-blue font-bold text-xl">InvioAI</span>
+                    <span class="hidden md:inline-block text-gray-500 ml-2">| Invoice Processing Powered by AI</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <button class="p-2 rounded-full hover:bg-gray-100 relative">
+                        <i data-lucide="bell" class="w-5 h-5 text-gray-600"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-error-red rounded-full"></span>
+                    </button>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-corporate-blue text-white flex items-center justify-center font-medium">
+                        JD
+                    </div>
+                    <span class="hidden md:inline-block text-sm font-medium">John Doe</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 transform -translate-x-full md:translate-x-0 md:relative w-64 bg-white border-r border-gray-200 pt-16 z-40 transition-all duration-300 ease-in-out">
+            <nav class="p-4 space-y-1">
+                <a href="main-dashboard.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 text-gray-500"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="invoice-upload.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="upload" class="w-5 h-5 text-gray-500"></i>
+                    <span>Process Invoice</span>
+                </a>
+                <a href="data-verification.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="check-square" class="w-5 h-5 text-gray-500"></i>
+                    <span>Data Verification</span>
+                </a>
+                <a href="finance-approval.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="check-circle" class="w-5 h-5 text-gray-500"></i>
+                    <span>Approvals</span>
+                </a>
+                <a href="sap-integration.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="database" class="w-5 h-5 text-gray-500"></i>
+                    <span>SAP Integration</span>
+                </a>
+                <a href="reports.html" class="flex items-center space-x-3 px-3 py-2 rounded-md bg-corporate-blue bg-opacity-10 text-corporate-blue font-medium">
+                    <i data-lucide="bar-chart" class="w-5 h-5"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="notifications.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="bell" class="w-5 h-5 text-gray-500"></i>
+                    <span>Notifications</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="settings" class="w-5 h-5 text-gray-500"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-6">
+            <div class="mb-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">Invoice Approval Detail</h1>
+                        <p class="text-sm text-gray-600 mt-1">Review and approve invoice #INV-2023-0042</p>
+                    </div>
+                    <div class="mt-4 md:mt-0 flex space-x-2">
+                        <button class="px-3 py-2 bg-gray-100 text-gray-700 rounded-md flex items-center text-sm">
+                            <i data-lucide="printer" class="w-4 h-4 mr-2"></i>
+                            Print
+                        </button>
+                        <button class="px-3 py-2 bg-gray-100 text-gray-700 rounded-md flex items-center text-sm">
+                            <i data-lucide="download" class="w-4 h-4 mr-2"></i>
+                            Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Invoice Details -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Invoice Summary Card -->
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-center">
+                            <div>
+                                <h2 class="text-lg font-semibold text-gray-900">Invoice #INV-2023-0042</h2>
+                                <p class="text-sm text-gray-600">Submitted on Oct 15, 2023</p>
+                            </div>
+                            <div class="mt-4 md:mt-0">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                    <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-yellow-500"></span>
+                                    Pending Approval
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                            <div>
+                                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Vendor Information</h3>
+                                <div class="mt-2">
+                                    <p class="text-sm font-medium text-gray-900">PharmaCorp Supplies Ltd.</p>
+                                    <p class="text-sm text-gray-600 mt-1">Vendor ID: VEN-2023-156</p>
+                                    <p class="text-sm text-gray-600">contact@pharmacorp.com</p>
+                                    <p class="text-sm text-gray-600">+1 (555) 123-4567</p>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Invoice Details</h3>
+                                <div class="mt-2 space-y-1">
+                                    <div class="flex justify-between">
+                                        <p class="text-sm text-gray-600">Issue Date:</p>
+                                        <p class="text-sm text-gray-900">Oct 10, 2023</p>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <p class="text-sm text-gray-600">Due Date:</p>
+                                        <p class="text-sm text-gray-900">Nov 10, 2023</p>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <p class="text-sm text-gray-600">Amount:</p>
+                                        <p class="text-sm font-medium text-gray-900">$12,450.00</p>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <p class="text-sm text-gray-600">Tax (10%):</p>
+                                        <p class="text-sm text-gray-900">$1,245.00</p>
+                                    </div>
+                                    <div class="flex justify-between pt-2 border-t">
+                                        <p class="text-sm font-medium text-gray-900">Total:</p>
+                                        <p class="text-sm font-bold text-gray-900">$13,695.00</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Details -->
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-4">Product Details</h2>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead>
+                                    <tr>
+                                        <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product Code</th>
+                                        <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                                        <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                                        <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Price</th>
+                                        <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                                        <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">PHAR-001245</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">Amoxicillin 500mg</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">500</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">$10.00</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">$5,000.00</td>
+                                        <td class="px-4 py-3 whitespace-nowrap">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                Verified
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">PHAR-002156</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">Paracetamol 500mg</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">1000</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">$5.00</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">$5,000.00</td>
+                                        <td class="px-4 py-3 whitespace-nowrap">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                Verified
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">PHAR-003089</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">Ibuprofen 400mg</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">490</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">$5.00</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">$2,450.00</td>
+                                        <td class="px-4 py-3 whitespace-nowrap">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                                Discrepancy
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-4 flex justify-end">
+                            <button id="migo-comparation-btn" class="text-sm text-corporate-blue hover:text-blue-700 flex items-center">
+                                <i data-lucide="external-link" class="w-4 h-4 mr-1"></i>
+                                View MIGO Comparison
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Approval History -->
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-4">Approval History</h2>
+                        <div class="space-y-4">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
+                                        <i data-lucide="check" class="w-4 h-4 text-success-green"></i>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-900">OCR Processing Completed</p>
+                                    <p class="text-xs text-gray-500">Oct 15, 2023 - 09:15 AM</p>
+                                    <p class="text-sm text-gray-600 mt-1">Invoice data extracted with 98% confidence</p>
+                                </div>
+                            </div>
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
+                                        <i data-lucide="check" class="w-4 h-4 text-success-green"></i>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-900">MIGO Verification</p>
+                                    <p class="text-xs text-gray-500">Oct 15, 2023 - 10:22 AM</p>
+                                    <p class="text-sm text-gray-600 mt-1">2 of 3 products verified, 1 with quantity discrepancy</p>
+                                </div>
+                            </div>
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
+                                        <i data-lucide="clock" class="w-4 h-4 text-corporate-blue"></i>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-900">Awaiting Finance Approval</p>
+                                    <p class="text-xs text-gray-500">Current Step</p>
+                                    <p class="text-sm text-gray-600 mt-1">Assigned to John Doe (Finance Manager)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Approval Actions -->
+                <div class="lg:col-span-1 space-y-6">
+                    <!-- Approval Decision -->
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-4">Approval Decision</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label for="comments" class="block text-sm font-medium text-gray-700 mb-1">Comments</label>
+                                <textarea id="comments" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-corporate-blue focus:border-corporate-blue" placeholder="Add your comments here..."></textarea>
+                            </div>
+                            
+                            <!-- Digital Signature -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Digital Signature</label>
+                                <div class="signature-pad h-32 mb-2">
+                                    <canvas id="signature-canvas"></canvas>
+                                </div>
+                                <div class="flex justify-between">
+                                    <button id="clear-signature" class="text-sm text-gray-600 hover:text-gray-900">
+                                        Clear Signature
+                                    </button>
+                                    <span class="text-xs text-gray-500">Sign above to authorize</span>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="grid grid-cols-2 gap-4 pt-4">
+                                <button class="w-full py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-success-green hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all">
+                                    Approve
+                                </button>
+                                <button class="w-full py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-error-red hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all">
+                                    Reject
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Delegation Options -->
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-4">Delegation Options</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label for="delegate" class="block text-sm font-medium text-gray-700 mb-1">Delegate To</label>
+                                <select id="delegate" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-corporate-blue focus:border-corporate-blue">
+                                    <option value="">Select a team member</option>
+                                    <option value="1">Sarah Johnson (Finance Director)</option>
+                                    <option value="2">Michael Chen (Senior Accountant)</option>
+                                    <option value="3">Lisa Rodriguez (Finance Analyst)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="delegation-reason" class="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+                                <input type="text" id="delegation-reason" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-corporate-blue focus:border-corporate-blue" placeholder="Reason for delegation">
+                            </div>
+                            <button class="w-full py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-corporate-blue transition-all">
+                                Delegate Approval
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Related Documents -->
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-4">Related Documents</h2>
+                        <div class="space-y-3">
+                            <a href="#" class="flex items-center p-3 border border-gray-200 rounded-md hover:bg-gray-50 transition-all">
+                                <i data-lucide="file-text" class="w-5 h-5 text-gray-500 mr-3"></i>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">Original Invoice</p>
+                                    <p class="text-xs text-gray-500">PDF • 1.2 MB</p>
+                                </div>
+                            </a>
+                            <a href="#" class="flex items-center p-3 border border-gray-200 rounded-md hover:bg-gray-50 transition-all">
+                                <i data-lucide="file-text" class="w-5 h-5 text-gray-500 mr-3"></i>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">MIGO Reference</p>
+                                    <p class="text-xs text-gray-500">PDF • 845 KB</p>
+                                </div>
+                            </a>
+                            <a href="#" class="flex items-center p-3 border border-gray-200 rounded-md hover:bg-gray-50 transition-all">
+                                <i data-lucide="file-text" class="w-5 h-5 text-gray-500 mr-3"></i>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">Delivery Note</p>
+                                    <p class="text-xs text-gray-500">PDF • 620 KB</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MIGO Comparison Modal -->
+    <div id="migo-modal" class="modal fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="modal-backdrop fixed inset-0" aria-hidden="true"></div>
+        <div class="flex items-center justify-center min-h-screen p-4 text-center sm:p-0">
+            <div class="modal-content relative bg-white rounded-lg shadow-xl transform transition-all w-full max-w-4xl sm:w-full">
+                <!-- Modal header -->
+                <div class="flex items-center justify-between p-4 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900" id="modal-title">
+                        MIGO Comparison
+                    </h3>
+                    <button type="button" class="modal-close text-gray-400 hover:text-gray-500">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                
+                <!-- Modal body -->
+                <div class="p-6">
+                    <div class="mb-6">
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4">
+                            <div>
+                                <h4 class="text-base font-medium text-gray-900">Invoice vs. MIGO Comparison</h4>
+                                <p class="text-sm text-gray-600">MIGO Reference: #MIGO-2023-0089</p>
+                            </div>
+                            <div class="mt-2 sm:mt-0">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                    <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-yellow-500"></span>
+                                    Discrepancies Found
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <i data-lucide="alert-triangle" class="w-5 h-5 text-yellow-400"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm text-yellow-700">
+                                        Discrepancies have been detected between the invoice and MIGO data. Please review the highlighted items before approval.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Comparison Table -->
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product Code</th>
+                                    <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                                    <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Invoice Qty</th>
+                                    <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">MIGO Qty</th>
+                                    <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Difference</th>
+                                    <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">PHAR-001245</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">Amoxicillin 500mg</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">500</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">500</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">0</td>
+                                    <td class="px-4 py-3 whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                            Matched
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">PHAR-002156</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">Paracetamol 500mg</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">1000</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">1000</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">0</td>
+                                    <td class="px-4 py-3 whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                            Matched
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr class="bg-yellow-50">
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">PHAR-003089</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">Ibuprofen 400mg</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm font-semibold text-gray-900">490</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm font-semibold text-gray-900">500</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm font-semibold text-error-red">-10</td>
+                                    <td class="px-4 py-3 whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                            Discrepancy
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Discrepancy Details -->
+                    <div class="mt-6 bg-gray-50 p-4 rounded-md">
+                        <h4 class="text-sm font-medium text-gray-900 mb-2">Discrepancy Details</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 mt-0.5">
+                                    <i data-lucide="alert-circle" class="w-4 h-4 text-warning-amber"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm text-gray-700"><span class="font-medium">Ibuprofen 400mg:</span> Invoice quantity (490) is less than MIGO quantity (500). Possible reasons:</p>
+                                    <ul class="list-disc list-inside text-sm text-gray-600 ml-1 mt-1">
+                                        <li>Partial delivery</li>
+                                        <li>Damaged goods</li>
+                                        <li>Counting error</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Notes Section -->
+                    <div class="mt-6">
+                        <label for="migo-notes" class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+                        <textarea id="migo-notes" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-corporate-blue focus:border-corporate-blue" placeholder="Add notes about this discrepancy..."></textarea>
+                    </div>
+                </div>
+                
+                <!-- Modal footer -->
+                <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2">
+                    <button type="button" class="mt-3 sm:mt-0 w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-corporate-blue modal-close">
+                        Close
+                    </button>
+                    <button type="button" class="w-full sm:w-auto px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-corporate-blue hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-corporate-blue">
+                        Accept Discrepancy
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-white shadow-lg rounded-lg p-4 flex items-center space-x-3 transition-all transform translate-y-20 opacity-0">
+        <div class="flex-shrink-0">
+            <i data-lucide="check-circle" class="w-6 h-6 text-success-green"></i>
+        </div>
+        <div>
+            <p class="text-sm font-medium text-gray-900">Action completed</p>
+            <p class="text-xs text-gray-500">Invoice has been processed</p>
+        </div>
+        <button class="ml-4 text-gray-400 hover:text-gray-500">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+    </div>
+
+
+    <!-- Include SignaturePad library -->
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Sidebar toggle for mobile
+        document.getElementById('sidebar-toggle').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        });
+
+        // Digital signature pad
+        const canvas = document.getElementById('signature-canvas');
+        const signaturePad = new SignaturePad(canvas, {
+            backgroundColor: 'rgba(255, 255, 255, 0)',
+            penColor: 'rgb(30, 64, 175)'
+        });
+
+        // Clear signature
+        document.getElementById('clear-signature').addEventListener('click', function() {
+            signaturePad.clear();
+        });
+
+        // Resize canvas when window resizes
+        window.addEventListener('resize', resizeCanvas);
+        
+        function resizeCanvas() {
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            canvas.width = canvas.offsetWidth * ratio;
+            canvas.height = canvas.offsetHeight * ratio;
+            canvas.getContext('2d').scale(ratio, ratio);
+            signaturePad.clear();
+        }
+        
+        // Call initially to set correct size
+        resizeCanvas();
+
+        // Toast notification demo
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = toast.querySelector('[data-lucide]');
+            const messageEl = toast.querySelector('p:first-of-type');
+            
+            // Set message
+            messageEl.textContent = message;
+            
+            // Set icon based on type
+            if (type === 'success') {
+                icon.setAttribute('data-lucide', 'check-circle');
+                icon.classList.add('text-success-green');
+            } else if (type === 'error') {
+                icon.setAttribute('data-lucide', 'alert-circle');
+                icon.classList.add('text-error-red');
+            } else if (type === 'warning') {
+                icon.setAttribute('data-lucide', 'alert-triangle');
+                icon.classList.add('text-warning-amber');
+            }
+            
+            // Show toast
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            lucide.createIcons();
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Demo buttons for approval actions
+        document.querySelector('button.bg-success-green').addEventListener('click', function() {
+            if (signaturePad.isEmpty()) {
+                showToast('Please provide your signature', 'error');
+                return;
+            }
+            showToast('Invoice approved successfully');
+        });
+
+        document.querySelector('button.bg-error-red').addEventListener('click', function() {
+            if (document.getElementById('comments').value.trim() === '') {
+                showToast('Please provide rejection reason', 'error');
+                return;
+            }
+            showToast('Invoice rejected');
+        });
+
+        // MIGO Modal functionality
+        const migoModal = document.getElementById('migo-modal');
+        const migoButton = document.getElementById('migo-comparation-btn');
+        const modalCloseButtons = document.querySelectorAll('.modal-close');
+
+        // Open modal when clicking the MIGO comparison button
+        migoButton.addEventListener('click', function() {
+            migoModal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        });
+
+        // Close modal when clicking close buttons or backdrop
+        modalCloseButtons.forEach(button => {
+            button.addEventListener('click', closeModal);
+        });
+
+        // Close modal when clicking outside the modal content
+        migoModal.querySelector('.modal-backdrop').addEventListener('click', closeModal);
+
+        // Close modal function
+        function closeModal() {
+            migoModal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        // Accept discrepancy button
+        document.querySelector('.bg-corporate-blue').addEventListener('click', function() {
+            closeModal();
+            showToast('Discrepancy accepted', 'success');
+        });
+    </script>
+</body>
+</html>

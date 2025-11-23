@@ -1,0 +1,76 @@
+graph TB
+    subgraph "👥 USERS/ACTORS"
+        FINANCE[👤 Finance Team<br/>- Review Invoice<br/>- Approval Process<br/>- Dashboard Monitoring]
+        ADMIN[👑 System Admin<br/>- User Management<br/>- System Configuration<br/>- Maintenance]
+        VENDOR[🏪 Vendors<br/>- Upload Invoice<br/>- Check Status<br/>- Receive Notifications]
+    end
+    
+    subgraph "🖥️ FRONTEND"
+        WEB[💻 Web Application<br/>React.js Dashboard<br/>- Invoice Management<br/>- Approval Interface<br/>- Analytics & Reports<br/>- User Management]
+    end
+    
+    subgraph "⚙️ BACKEND SERVICES"
+        API[🚪 API Gateway<br/>- Authentication<br/>- Load Balancing<br/>- Request Routing]
+        
+        CORE[🧠 Core Application<br/>Dotnet/Golang/Python<br/>- Business Logic<br/>- Invoice Verification<br/>- Data Processing]
+        
+        AI[🤖 AI/ML Services<br/>**Opsi 1**: Azure Form Recognizer<br/>**Opsi 2**: LLM Integration<br/>- Document Processing<br/>- Data Extraction<br/>- Invoice Validation<br/>- Pattern Recognition]
+        
+        NOTIF[🔔 Notification Service<br/>- Email Alerts<br/>- SMS Gateway<br/>- Push Notifications<br/>- Status Updates]
+    end
+    
+    subgraph "💾 DATABASE"
+        MAINDB[(🗄️ Main Database<br/>PostgreSQL/SQLServer<br/>- Invoice Data<br/>- User Accounts<br/>- Transactions<br/>- Audit Logs)]
+        
+        FILEDB[(📁 File Storage<br/>Cloud Storage<br/>- Invoice Documents<br/>- Templates<br/>- Processed Files)]
+    end
+    
+    subgraph "🏢 EXTERNAL SYSTEMS"
+        SAP[🏢 SAP System<br/>- MIGO Application<br/>- Journal Module<br/>- Master Data<br/>- PO Information]
+        
+        EMAIL[📧 Email Server<br/>- SMTP Gateway<br/>- Email Templates<br/>- Delivery Tracking]
+        
+        SMS[📱 SMS Provider<br/>- SMS Gateway<br/>- Bulk Messaging<br/>- Status Reports]
+    end
+    
+    %% User to Frontend Connections
+    FINANCE --> WEB
+    ADMIN --> WEB
+    VENDOR --> WEB
+    
+    %% Frontend to Backend Connections
+    WEB --> API
+    
+    %% Backend Internal Connections
+    API --> CORE
+    API --> AI
+    API --> NOTIF
+    
+    CORE --> AI
+    CORE --> NOTIF
+    
+    %% Backend to Database Connections
+    CORE --> MAINDB
+    CORE --> FILEDB
+    
+    AI --> FILEDB
+    
+    NOTIF --> MAINDB
+    
+    %% Backend to External Systems
+    CORE --> SAP
+    NOTIF --> EMAIL
+    NOTIF --> SMS
+    
+    %% Styling
+    classDef users fill:#e3f2fd,stroke:#1976d2,stroke-width:3px
+    classDef frontend fill:#e8f5e8,stroke:#388e3c,stroke-width:3px
+    classDef backend fill:#fff3e0,stroke:#f57c00,stroke-width:3px
+    classDef database fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
+    classDef external fill:#efebe9,stroke:#5d4037,stroke-width:3px
+    
+    class FINANCE,ADMIN,VENDOR users
+    class WEB,MOBILE frontend
+    class API,CORE,AI,NOTIF backend
+    class MAINDB,FILEDB,CACHE database
+    class SAP,EMAIL,SMS external

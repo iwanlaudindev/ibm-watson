@@ -1,0 +1,55 @@
+graph TD
+    A[📧 Invoice Diterima dari Vendor] --> B{📄 Format Invoice}
+    B -->|PDF| C[🔍 OCR Processing - PDF]
+    B -->|Image/Scan| D[🔍 OCR Processing - Image]
+    
+    C --> E[🤖 AI Data Extraction]
+    D --> E
+    
+    E --> F[📊 Structured Data<br/>- Nomor Invoice<br/>- Due Date<br/>- Vendor Name<br/>- PO Number<br/>- Items & Qty<br/>- Values<br/>- Tax Info]
+    
+    F --> G[🔗 API Connection to MIGO SAP]
+    
+    G --> H[⚖️ Data Validation & Comparison<br/>- PO vs Invoice<br/>- Item Matching<br/>- Price Verification<br/>- Qty Check]
+    
+    H --> I{✅ Validation Result}
+    
+    I -->|Match| J[🔔 Notification ke Finance Team Invoice Ready for Approval]
+    I -->|Mismatch| K[⚠️ Exception Alert Manual Review Required]
+    
+    K --> L[👤 Finance Manual Review]
+    L --> M{📋 Finance Decision}
+    M -->|Approve| N[✅ Invoice Approved]
+    M -->|Reject| O[❌ Invoice Rejected<br/>Return to Vendor]
+    
+    J --> P[👤 Finance Team Review]
+    P --> Q{📋 Final Approval}
+    Q -->|Approve| N
+    Q -->|Reject| O
+    
+    N --> R[🔗 SAP API Integration<br/>Auto Journal Entry]
+    
+    R --> S[📅 Payment Scheduling]
+    
+    S --> T[📊 Dashboard Update<br/>Status: Processed]
+    
+    T --> U[📈 Monitoring & Analytics<br/>- In Progress<br/>- Completed<br/>- Invoice Values<br/>- Journal Values<br/>- Performance Metrics]
+    
+    O --> V[📧 Vendor Notification<br/>Invoice Rejected]
+    
+    style A fill:#e1f5fe
+    style E fill:#f3e5f5
+    style H fill:#fff3e0
+    style N fill:#e8f5e8
+    style O fill:#ffebee
+    style U fill:#f1f8e9
+    
+    classDef processBox fill:#bbdefb,stroke:#1976d2,stroke-width:2px
+    classDef decisionBox fill:#ffcdd2,stroke:#d32f2f,stroke-width:2px
+    classDef systemBox fill:#c8e6c9,stroke:#388e3c,stroke-width:2px
+    classDef alertBox fill:#fff9c4,stroke:#f57f17,stroke-width:2px
+    
+    class A,C,D,E,F,G,R,S,T processBox
+    class B,I,M,Q decisionBox
+    class H,U systemBox
+    class J,K,L,P,V alertBox

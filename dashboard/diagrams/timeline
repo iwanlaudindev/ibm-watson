@@ -1,0 +1,41 @@
+gantt
+    title Timeline Implementasi Sistem Invoice Processing Powered by AI - 3 Bulan
+    dateFormat  YYYY-MM-DD
+    section Phase 1: Foundation & Setup
+    Project Setup & Planning           :a1, 2025-07-01, 7d
+    Infrastructure Provisioning       :a2, after a1, 7d
+    Database Design & Schema          :a3, 2025-07-08, 7d
+    Development Environment Setup     :a4, after a3, 7d
+    API Gateway Development           :a5, 2025-07-15, 7d
+    Authentication System             :a6, after a5, 7d
+    SAP Integration Testing           :a7, 2025-07-22, 7d
+    
+    section Phase 2: AI/ML Integration & Core Features
+    AI/ML Engine Implementation       :b1, 2025-07-29, 7d
+    Azure Form Recognizer Setup      :b2, after b1, 3d
+    LLM API Integration (Alternative) :b3, after b1, 3d
+    Document Processing Pipeline      :b4, 2025-08-05, 7d
+    Validation Engine Development     :b5, after b4, 7d
+    MIGO SAP Integration             :b6, 2025-08-12, 7d
+    Business Rules Engine            :b7, after b6, 7d
+    Frontend Development Start       :b8, 2025-08-19, 14d
+    
+    section Phase 3: Integration & Testing
+    System Integration               :c1, 2025-08-26, 7d
+    End-to-End Testing              :c2, after c1, 7d
+    SAP Journal Integration         :c3, 2025-09-02, 7d
+    Performance Optimization        :c4, after c3, 7d
+    Security Testing                :c5, 2025-09-09, 7d
+    Mobile App Development          :c6, after c5, 7d
+    User Acceptance Testing         :c7, 2025-09-16, 7d
+    Bug Fixing & Refinement         :c8, after c7, 7d
+    Production Deployment           :c9, 2025-09-23, 4d
+    Go-Live & Support              :c10, after c9, 3d
+    
+    section Milestones
+    Infrastructure Ready            :milestone, m1, 2025-07-15, 0d
+    AI/ML Engine Complete          :milestone, m2, 2025-08-05, 0d
+    Core Features Complete         :milestone, m3, 2025-08-26, 0d
+    System Integration Complete    :milestone, m4, 2025-09-09, 0d
+    UAT Complete                   :milestone, m5, 2025-09-23, 0d
+    Go-Live                        :milestone, m6, 2025-09-30, 0d

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvioAI - Executive Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'corporate-blue': '#1e40af',
+                        'success-green': '#10b981',
+                        'warning-amber': '#f59e0b',
+                        'error-red': '#ef4444',
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+        .hover-scale:hover {
+            transform: scale(1.02);
+        }
+        @media print {
+            .no-print {
+                display: none;
+            }
+            .print-only {
+                display: block;
+            }
+        }
+        .skeleton {
+            animation: skeleton-loading 1s linear infinite alternate;
+        }
+        @keyframes skeleton-loading {
+            0% {
+                background-color: rgba(200, 200, 200, 0.1);
+            }
+            100% {
+                background-color: rgba(200, 200, 200, 0.3);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <button id="sidebar-toggle" class="md:hidden p-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="menu" class="w-6 h-6 text-gray-600"></i>
+                </button>
+                <div class="flex items-center">
+                    <img src="assets/iap-logo.png" alt="Company Logo" class="w-8 h-8 rounded-full">
+                    <span class="text-corporate-blue font-bold text-xl">InvioAI</span>
+                    <span class="hidden md:inline-block text-gray-500 ml-2">| Invoice Processing Powered by AI</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <button class="p-2 rounded-full hover:bg-gray-100 relative">
+                        <i data-lucide="bell" class="w-5 h-5 text-gray-600"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-error-red rounded-full"></span>
+                    </button>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-corporate-blue text-white flex items-center justify-center font-medium">
+                        JD
+                    </div>
+                    <span class="hidden md:inline-block text-sm font-medium">John Doe</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 transform -translate-x-full md:translate-x-0 md:relative w-64 bg-white border-r border-gray-200 h-screen transition-all duration-300 z-40 pt-16 md:pt-0">
+            <nav class="p-4 space-y-1">
+                <a href="main-dashboard.html" class="flex items-center space-x-3 px-3 py-2 rounded-md bg-corporate-blue bg-opacity-10 text-corporate-blue font-medium">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="invoice-upload.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="upload" class="w-5 h-5 text-gray-500"></i>
+                    <span>Process Invoice</span>
+                </a>
+                <a href="data-verification.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="check-square" class="w-5 h-5"></i>
+                    <span>Data Verification</span>
+                </a>
+                <a href="finance-approval.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="check-circle" class="w-5 h-5 text-gray-500"></i>
+                    <span>Approvals</span>
+                </a>
+                <a href="sap-integration.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="database" class="w-5 h-5 text-gray-500"></i>
+                    <span>SAP Integration</span>
+                </a>
+                <a href="reports.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="bar-chart" class="w-5 h-5 text-gray-500"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="notifications.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="settings" class="w-5 h-5 text-gray-500"></i>
+                    <span>Notification</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-6 overflow-y-auto h-screen pt-16">
+            <!-- Breadcrumbs -->
+            <div class="flex items-center text-sm text-gray-500 mb-6">
+                <a href="#" class="hover:text-corporate-blue">Home</a>
+                <i data-lucide="chevron-right" class="w-4 h-4 mx-2"></i>
+                <span class="text-gray-700 font-medium">Dashboard</span>
+            </div>
+
+            <!-- Page Header -->
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Executive Dashboard</h1>
+                    <p class="text-gray-500 mt-1">Overview of Invoice Processing Powered by AI metrics and activities</p>
+                </div>
+                <div class="mt-4 md:mt-0 flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
+                    <div class="relative">
+                        <select class="pl-9 pr-4 py-2 border border-gray-300 rounded-md w-full focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent appearance-none">
+                            <option>Last 7 days</option>
+                            <option>Last 30 days</option>
+                            <option>Last 90 days</option>
+                            <option>This year</option>
+                        </select>
+                        <i data-lucide="calendar" class="w-4 h-4 text-gray-400 absolute left-3 top-3"></i>
+                    </div>
+                    <button class="px-4 py-2 bg-corporate-blue text-white rounded-md hover:bg-blue-700 transition-colors flex items-center justify-center">
+                        <i data-lucide="download" class="w-4 h-4 mr-2"></i>
+                        <span>Export Report</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover-scale transition-all">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-gray-500 text-sm font-medium">Processed Invoices</h3>
+                        <span class="w-8 h-8 rounded-full bg-corporate-blue bg-opacity-20 flex items-center justify-center">
+                            <i data-lucide="file-text" class="w-4 h-4 text-corporate-blue"></i>
+                        </span>
+                    </div>
+                    <p class="text-2xl font-bold mt-2">1,248</p>
+                    <div class="flex items-center mt-2 text-xs">
+                        <span class="text-success-green flex items-center">
+                            <i data-lucide="arrow-up" class="w-3 h-3 mr-1"></i>
+                            15%
+                        </span>
+                        <span class="text-gray-500 ml-2">vs last month</span>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover-scale transition-all">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-gray-500 text-sm font-medium">Pending Approval</h3>
+                        <span class="w-8 h-8 rounded-full bg-warning-amber bg-opacity-20 flex items-center justify-center">
+                            <i data-lucide="clock" class="w-4 h-4 text-warning-amber"></i>
+                        </span>
+                    </div>
+                    <p class="text-2xl font-bold mt-2">24</p>
+                    <div class="flex items-center mt-2 text-xs">
+                        <span class="text-warning-amber flex items-center">
+                            <i data-lucide="arrow-up" class="w-3 h-3 mr-1"></i>
+                            12%
+                        </span>
+                        <span class="text-gray-500 ml-2">vs last week</span>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover-scale transition-all">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-gray-500 text-sm font-medium">Average Processing Time</h3>
+                        <span class="w-8 h-8 rounded-full bg-success-green bg-opacity-20 flex items-center justify-center">
+                            <i data-lucide="timer" class="w-4 h-4 text-success-green"></i>
+                        </span>
+                    </div>
+                    <p class="text-2xl font-bold mt-2">1.8 days</p>
+                    <div class="flex items-center mt-2 text-xs">
+                        <span class="text-success-green flex items-center">
+                            <i data-lucide="arrow-down" class="w-3 h-3 mr-1"></i>
+                            8%
+                        </span>
+                        <span class="text-gray-500 ml-2">vs last month</span>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover-scale transition-all">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-gray-500 text-sm font-medium">Total Value</h3>
+                        <span class="w-8 h-8 rounded-full bg-corporate-blue bg-opacity-20 flex items-center justify-center">
+                            <i data-lucide="dollar-sign" class="w-4 h-4 text-corporate-blue"></i>
+                        </span>
+                    </div>
+                    <p class="text-2xl font-bold mt-2">$2.4M</p>
+                    <div class="flex items-center mt-2 text-xs">
+                        <span class="text-success-green flex items-center">
+                            <i data-lucide="arrow-up" class="w-3 h-3 mr-1"></i>
+                            5%
+                        </span>
+                        <span class="text-gray-500 ml-2">vs last month</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Processing Trends Chart -->
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-gray-700 font-medium">Processing Trends</h3>
+                        <div class="flex space-x-2">
+                            <button class="px-2 py-1 text-xs font-medium rounded bg-corporate-blue bg-opacity-10 text-corporate-blue">Daily</button>
+                            <button class="px-2 py-1 text-xs font-medium rounded text-gray-500 hover:bg-gray-100">Weekly</button>
+                            <button class="px-2 py-1 text-xs font-medium rounded text-gray-500 hover:bg-gray-100">Monthly</button>
+                        </div>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="processingTrendsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- OCR Confidence Chart -->
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-gray-700 font-medium">OCR Confidence Levels</h3>
+                        <div class="flex space-x-2">
+                            <button class="px-2 py-1 text-xs font-medium rounded bg-corporate-blue bg-opacity-10 text-corporate-blue">All Fields</button>
+                            <button class="px-2 py-1 text-xs font-medium rounded text-gray-500 hover:bg-gray-100">By Field</button>
+                        </div>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="ocrConfidenceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity & Vendor Performance -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Recent Activity -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                    <div class="px-4 py-3 border-b border-gray-200">
+                        <h3 class="text-gray-700 font-medium">Recent Activity</h3>
+                    </div>
+                    <div class="p-4">
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <div class="w-8 h-8 rounded-full bg-success-green bg-opacity-20 flex items-center justify-center mr-3 flex-shrink-0">
+                                    <i data-lucide="check" class="w-4 h-4 text-success-green"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium">Invoice #INV-2023-0042 approved</p>
+                                    <p class="text-xs text-gray-500">Approved by John Doe • 2 hours ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="w-8 h-8 rounded-full bg-corporate-blue bg-opacity-20 flex items-center justify-center mr-3 flex-shrink-0">
+                                    <i data-lucide="upload" class="w-4 h-4 text-corporate-blue"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium">New invoice uploaded</p>
+                                    <p class="text-xs text-gray-500">From Vendor: Pharma Supplies Inc. • 3 hours ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="w-8 h-8 rounded-full bg-warning-amber bg-opacity-20 flex items-center justify-center mr-3 flex-shrink-0">
+                                    <i data-lucide="alert-circle" class="w-4 h-4 text-warning-amber"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium">Discrepancy detected</p>
+                                    <p class="text-xs text-gray-500">Invoice #INV-2023-0039 • 5 hours ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="w-8 h-8 rounded-full bg-error-red bg-opacity-20 flex items-center justify-center mr-3 flex-shrink-0">
+                                    <i data-lucide="x" class="w-4 h-4 text-error-red"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium">Invoice #INV-2023-0037 rejected</p>
+                                    <p class="text-xs text-gray-500">Rejected by Sarah Johnson • 8 hours ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="w-8 h-8 rounded-full bg-success-green bg-opacity-20 flex items-center justify-center mr-3 flex-shrink-0">
+                                    <i data-lucide="database" class="w-4 h-4 text-success-green"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium">SAP Integration completed</p>
+                                    <p class="text-xs text-gray-500">Batch of 12 invoices • Yesterday</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <a href="#" class="text-sm text-corporate-blue hover:underline">View all activity</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vendor Performance -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                    <div class="px-4 py-3 border-b border-gray-200">
+                        <h3 class="text-gray-700 font-medium">Top Vendors by Volume</h3>
+                    </div>
+                    <div class="p-4">
+                        <div class="space-y-4">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center font-medium mr-3">PS</div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between">
+                                        <p class="text-sm font-medium">Pharma Supplies Inc.</p>
+                                        <p class="text-sm font-medium">$487,200</p>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                        <div class="bg-corporate-blue h-2 rounded-full" style="width: 92%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-green-100 text-green-800 flex items-center justify-center font-medium mr-3">MD</div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between">
+                                        <p class="text-sm font-medium">MediDist Global</p>
+                                        <p class="text-sm font-medium">$356,800</p>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                        <div class="bg-corporate-blue h-2 rounded-full" style="width: 78%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center font-medium mr-3">BL</div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between">
+                                        <p class="text-sm font-medium">BioLab Equipment</p>
+                                        <p class="text-sm font-medium">$298,500</p>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                        <div class="bg-corporate-blue h-2 rounded-full" style="width: 65%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-yellow-100 text-yellow-800 flex items-center justify-center font-medium mr-3">HP</div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between">
+                                        <p class="text-sm font-medium">HealthPlus Solutions</p>
+                                        <p class="text-sm font-medium">$245,300</p>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                        <div class="bg-corporate-blue h-2 rounded-full" style="width: 52%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-red-100 text-red-800 flex items-center justify-center font-medium mr-3">PC</div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between">
+                                        <p class="text-sm font-medium">PharmaCare Ltd</p>
+                                        <p class="text-sm font-medium">$187,600</p>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                        <div class="bg-corporate-blue h-2 rounded-full" style="width: 41%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <a href="#" class="text-sm text-corporate-blue hover:underline">View all vendors</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
+                <div class="px-4 py-3 border-b border-gray-200">
+                    <h3 class="text-gray-700 font-medium">Quick Actions</h3>
+                </div>
+                <div class="p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                    <a href="#" class="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                        <div class="w-12 h-12 rounded-full bg-corporate-blue bg-opacity-10 flex items-center justify-center mb-3">
+                            <i data-lucide="upload" class="w-6 h-6 text-corporate-blue"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700">Upload New Invoice</span>
+                    </a>
+                    <a href="finance-approval.html" class="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                        <div class="w-12 h-12 rounded-full bg-success-green bg-opacity-10 flex items-center justify-center mb-3">
+                            <i data-lucide="check-circle" class="w-6 h-6 text-success-green"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700">Review Pending Approvals</span>
+                    </a>
+                    <a href="#" class="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                        <div class="w-12 h-12 rounded-full bg-warning-amber bg-opacity-10 flex items-center justify-center mb-3">
+                            <i data-lucide="alert-triangle" class="w-6 h-6 text-warning-amber"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700">View Discrepancies</span>
+                    </a>
+                    <a href="#" class="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                        <div class="w-12 h-12 rounded-full bg-corporate-blue bg-opacity-10 flex items-center justify-center mb-3">
+                            <i data-lucide="file-text" class="w-6 h-6 text-corporate-blue"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700">Generate Reports</span>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        window.wxOConfiguration = {
+            orchestrationID: "ab321628c56a4f62a4d65d94718f51e0_dacb1d5e-65db-4806-b50f-fad8d88839b7",
+            hostURL: "https://us-south.watson-orchestrate.cloud.ibm.com",
+            rootElementID: "root",
+            deploymentPlatform: "ibmcloud",
+            crn: "crn:v1:bluemix:public:watsonx-orchestrate:us-south:a/ab321628c56a4f62a4d65d94718f51e0:dacb1d5e-65db-4806-b50f-fad8d88839b7::",
+            chatOptions: {
+                agentId: "ff901e67-7931-4c3c-bc44-1eaf972c4fa3", 
+                agentEnvironmentId: "a391e21e-74f2-4220-86eb-7cc4b99cf947",
+            }
+        };
+        setTimeout(function () {
+            const script = document.createElement('script');
+            script.src = `${window.wxOConfiguration.hostURL}/wxochat/wxoLoader.js?embed=true`;
+            script.addEventListener('load', function () {
+                wxoLoader.init();
+            });
+            document.head.appendChild(script);
+        }, 0);
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Mobile sidebar toggle
+        document.getElementById('sidebar-toggle').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        });
+
+        // Chart.js initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // Processing Trends Chart
+            const processingTrendsCtx = document.getElementById('processingTrendsChart').getContext('2d');
+            const processingTrendsChart = new Chart(processingTrendsCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Processed',
+                        data: [65, 78, 52, 91, 43, 36, 49],
+                        borderColor: '#1e40af',
+                        backgroundColor: 'rgba(30, 64, 175, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Approved',
+                        data: [42, 55, 40, 75, 35, 25, 38],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.0)',
+                        tension: 0.4,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // OCR Confidence Chart
+            const ocrConfidenceCtx = document.getElementById('ocrConfidenceChart').getContext('2d');
+            const ocrConfidenceChart = new Chart(ocrConfidenceCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Invoice #', 'Date', 'Amount', 'Vendor', 'Tax', 'Line Items'],
+                    datasets: [{
+                        label: 'Confidence %',
+                        data: [98, 95, 88, 92, 85, 78],
+                        backgroundColor: [
+                            'rgba(30, 64, 175, 0.7)',
+                            'rgba(30, 64, 175, 0.7)',
+                            'rgba(30, 64, 175, 0.7)',
+                            'rgba(30, 64, 175, 0.7)',
+                            'rgba(30, 64, 175, 0.7)',
+                            'rgba(30, 64, 175, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(30, 64, 175, 1)',
+                            'rgba(30, 64, 175, 1)',
+                            'rgba(30, 64, 175, 1)',
+                            'rgba(30, 64, 175, 1)',
+                            'rgba(30, 64, 175, 1)',
+                            'rgba(30, 64, 175, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

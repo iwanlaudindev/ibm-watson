@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvioAI - Reports & Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'corporate-blue': '#1e40af',
+                        'success-green': '#10b981',
+                        'warning-amber': '#f59e0b',
+                        'error-red': '#ef4444',
+                        'info-blue': '#3b82f6',
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+        .hover-scale:hover {
+            transform: scale(1.02);
+        }
+        @media print {
+            .no-print {
+                display: none;
+            }
+            .print-only {
+                display: block;
+            }
+        }
+        .skeleton {
+            animation: skeleton-loading 1s linear infinite alternate;
+        }
+        @keyframes skeleton-loading {
+            0% {
+                background-color: rgba(200, 200, 200, 0.1);
+            }
+            100% {
+                background-color: rgba(200, 200, 200, 0.3);
+            }
+        }
+        .pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <button id="sidebar-toggle" class="md:hidden p-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="menu" class="w-6 h-6 text-gray-600"></i>
+                </button>
+                <div class="flex items-center">
+                    <img src="assets/iap-logo.png" alt="Company Logo" class="w-8 h-8 rounded-full">
+                    <span class="text-corporate-blue font-bold text-xl">InvioAI</span>
+                    <span class="hidden md:inline-block text-gray-500 ml-2">| Invoice Processing Powered by AI</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <button class="p-2 rounded-full hover:bg-gray-100 relative">
+                        <i data-lucide="bell" class="w-5 h-5 text-gray-600"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-error-red rounded-full"></span>
+                    </button>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-corporate-blue text-white flex items-center justify-center font-medium">
+                        JD
+                    </div>
+                    <span class="hidden md:inline-block text-sm font-medium">John Doe</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 transform -translate-x-full md:translate-x-0 md:relative w-64 bg-white border-r border-gray-200 h-screen transition-all duration-300 z-40 pt-16 md:pt-0">
+            <nav class="p-4 space-y-1">
+                <a href="main-dashboard.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 text-gray-500"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="invoice-upload.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="upload" class="w-5 h-5 text-gray-500"></i>
+                    <span>Process Invoice</span>
+                </a>
+                <a href="data-verification.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="check-square" class="w-5 h-5 text-gray-500"></i>
+                    <span>Data Verification</span>
+                </a>
+                <a href="finance-approval.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="check-circle" class="w-5 h-5 text-gray-500"></i>
+                    <span>Approvals</span>
+                </a>
+                <a href="sap-integration.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="database" class="w-5 h-5 text-gray-500"></i>
+                    <span>SAP Integration</span>
+                </a>
+                <a href="reports.html" class="flex items-center space-x-3 px-3 py-2 rounded-md bg-corporate-blue bg-opacity-10 text-corporate-blue font-medium">
+                    <i data-lucide="bar-chart" class="w-5 h-5"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="notifications.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="bell" class="w-5 h-5 text-gray-500"></i>
+                    <span>Notifications</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="settings" class="w-5 h-5 text-gray-500"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-6 overflow-y-auto h-screen pt-16">
+            <!-- Breadcrumbs -->
+            <div class="flex items-center text-sm text-gray-500 mb-6">
+                <a href="main-dashboard.html" class="hover:text-corporate-blue">Home</a>
+                <i data-lucide="chevron-right" class="w-4 h-4 mx-2"></i>
+                <span class="text-gray-700 font-medium">Reports & Analytics</span>
+            </div>
+
+            <!-- Page Header -->
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Reports & Analytics</h1>
+                    <p class="text-gray-500 mt-1">Analyze Invoice Processing Powered by AI data and generate reports</p>
+                </div>
+                <div class="mt-4 md:mt-0 flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
+                    <div class="relative">
+                        <button id="export-button" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center">
+                            <i data-lucide="download" class="w-4 h-4 mr-2"></i>
+                            <span>Export</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 ml-2"></i>
+                        </button>
+                        <div id="export-dropdown" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-200 z-10 hidden">
+                            <ul class="py-1">
+                                <li>
+                                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                        <i data-lucide="file-text" class="w-4 h-4 inline-block mr-2"></i> Export as PDF
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                        <i data-lucide="file-spreadsheet" class="w-4 h-4 inline-block mr-2"></i> Export as Excel
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                        <i data-lucide="file" class="w-4 h-4 inline-block mr-2"></i> Export as CSV
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <button class="px-4 py-2 bg-corporate-blue text-white rounded-md hover:bg-blue-700 transition-colors flex items-center justify-center">
+                        <i data-lucide="plus" class="w-4 h-4 mr-2"></i>
+                        <span>Create Report</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Report Filters -->
+            <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 mb-6">
+                <h3 class="text-md font-medium text-gray-800 mb-3">Report Filters</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Date Range</label>
+                        <div class="relative">
+                            <select class="w-full pl-3 pr-10 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                                <option>Last 30 Days</option>
+                                <option>Last Quarter</option>
+                                <option>Last Year</option>
+                                <option>Custom Range</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Vendor</label>
+                        <div class="relative">
+                            <select class="w-full pl-3 pr-10 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                                <option>All Vendors</option>
+                                <option>Pharma Supplies Inc.</option>
+                                <option>MediTest Labs</option>
+                                <option>Laboratory Equipment Co.</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                        <div class="relative">
+                            <select class="w-full pl-3 pr-10 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                                <option>All Statuses</option>
+                                <option>Processed</option>
+                                <option>Pending</option>
+                                <option>Approved</option>
+                                <option>Rejected</option>
+                                <option>SAP Integrated</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Amount Range</label>
+                        <div class="flex space-x-2">
+                            <input type="text" placeholder="Min" class="w-1/2 pl-3 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                            <input type="text" placeholder="Max" class="w-1/2 pl-3 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end mt-4">
+                    <button class="px-4 py-2 bg-corporate-blue text-white rounded-md hover:bg-blue-700 transition-colors flex items-center justify-center">
+                        <i data-lucide="filter" class="w-4 h-4 mr-2"></i>
+                        <span>Apply Filters</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Report Tabs -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
+                <div class="border-b border-gray-200">
+                    <div class="flex overflow-x-auto">
+                        <button class="px-4 py-3 text-sm font-medium text-corporate-blue border-b-2 border-corporate-blue whitespace-nowrap">Invoice Summary</button>
+                        <button class="px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 whitespace-nowrap">Processing Performance</button>
+                        <button class="px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 whitespace-nowrap">Vendor Analysis</button>
+                        <button class="px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 whitespace-nowrap">OCR Accuracy</button>
+                        <button class="px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 whitespace-nowrap">SAP Integration</button>
+                    </div>
+                </div>
+
+                <!-- Invoice Summary Tab Content -->
+                <div class="p-4">
+                    <!-- Summary Stats -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover-scale transition-all">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">Total Invoices</p>
+                                    <p class="text-2xl font-bold text-gray-800 mt-1">248</p>
+                                </div>
+                                <div class="w-10 h-10 rounded-full bg-info-blue bg-opacity-10 flex items-center justify-center">
+                                    <i data-lucide="file-text" class="w-5 h-5 text-info-blue"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover-scale transition-all">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">Total Value</p>
+                                    <p class="text-2xl font-bold text-gray-800 mt-1">$1.24M</p>
+                                </div>
+                                <div class="w-10 h-10 rounded-full bg-success-green bg-opacity-10 flex items-center justify-center">
+                                    <i data-lucide="dollar-sign" class="w-5 h-5 text-success-green"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover-scale transition-all">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">Avg. Processing Time</p>
+                                    <p class="text-2xl font-bold text-gray-800 mt-1">1.8 days</p>
+                                </div>
+                                <div class="w-10 h-10 rounded-full bg-warning-amber bg-opacity-10 flex items-center justify-center">
+                                    <i data-lucide="clock" class="w-5 h-5 text-warning-amber"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover-scale transition-all">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">Approval Rate</p>
+                                    <p class="text-2xl font-bold text-gray-800 mt-1">94.2%</p>
+                                </div>
+                                <div class="w-10 h-10 rounded-full bg-corporate-blue bg-opacity-10 flex items-center justify-center">
+                                    <i data-lucide="check-circle" class="w-5 h-5 text-corporate-blue"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <!-- Invoice Volume Chart -->
+                        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-md font-medium text-gray-800">Invoice Volume by Month</h3>
+                                <div class="flex space-x-2">
+                                    <button class="p-1 rounded-md hover:bg-gray-100">
+                                        <i data-lucide="refresh-cw" class="w-4 h-4 text-gray-500"></i>
+                                    </button>
+                                    <button class="p-1 rounded-md hover:bg-gray-100">
+                                        <i data-lucide="more-horizontal" class="w-4 h-4 text-gray-500"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="invoiceVolumeChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Invoice Value Chart -->
+                        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-md font-medium text-gray-800">Invoice Value by Month</h3>
+                                <div class="flex space-x-2">
+                                    <button class="p-1 rounded-md hover:bg-gray-100">
+                                        <i data-lucide="refresh-cw" class="w-4 h-4 text-gray-500"></i>
+                                    </button>
+                                    <button class="p-1 rounded-md hover:bg-gray-100">
+                                        <i data-lucide="more-horizontal" class="w-4 h-4 text-gray-500"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="invoiceValueChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Status Distribution Chart -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-md font-medium text-gray-800">Status Distribution</h3>
+                                <div class="flex space-x-2">
+                                    <button class="p-1 rounded-md hover:bg-gray-100">
+                                        <i data-lucide="refresh-cw" class="w-4 h-4 text-gray-500"></i>
+                                    </button>
+                                    <button class="p-1 rounded-md hover:bg-gray-100">
+                                        <i data-lucide="more-horizontal" class="w-4 h-4 text-gray-500"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="statusDistributionChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Top Vendors -->
+                        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 col-span-2">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-md font-medium text-gray-800">Top Vendors by Volume</h3>
+                                <div class="flex space-x-2">
+                                    <button class="p-1 rounded-md hover:bg-gray-100">
+                                        <i data-lucide="refresh-cw" class="w-4 h-4 text-gray-500"></i>
+                                    </button>
+                                    <button class="p-1 rounded-md hover:bg-gray-100">
+                                        <i data-lucide="more-horizontal" class="w-4 h-4 text-gray-500"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="text-sm font-medium">Pharma Supplies Inc.</span>
+                                        <span class="text-sm text-gray-500">78 invoices</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-corporate-blue h-2 rounded-full" style="width: 78%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="text-sm font-medium">MediTest Labs</span>
+                                        <span class="text-sm text-gray-500">52 invoices</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-corporate-blue h-2 rounded-full" style="width: 52%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="text-sm font-medium">Laboratory Equipment Co.</span>
+                                        <span class="text-sm text-gray-500">43 invoices</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-corporate-blue h-2 rounded-full" style="width: 43%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="text-sm font-medium">Medical Supplies Direct</span>
+                                        <span class="text-sm text-gray-500">36 invoices</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-corporate-blue h-2 rounded-full" style="width: 36%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="text-sm font-medium">Healthcare Products Inc.</span>
+                                        <span class="text-sm text-gray-500">29 invoices</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-corporate-blue h-2 rounded-full" style="width: 29%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Invoice Data Table -->
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                        <div class="px-4 py-3 border-b border-gray-200 flex justify-between items-center">
+                            <h3 class="text-md font-medium text-gray-800">Invoice Data</h3>
+                            <div class="relative">
+                                <input type="text" placeholder="Search invoices..." class="pl-8 pr-4 py-1 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-2 top-1/2 transform -translate-y-1/2"></i>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead>
+                                    <tr>
+                                        <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Invoice #</th>
+                                        <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vendor</th>
+                                        <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                        <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                                        <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Processing Time</th>
+                                        <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">INV-2023-0042</td>
+                                        <td class="px-4 py-3 text-sm text-gray-900">Pharma Supplies Inc.</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">Oct 18, 2023</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">$12,450.00</td>
+                                        <td class="px-4 py-3 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-warning-amber bg-opacity-10 text-warning-amber">Pending</span>
+                                        </td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">1.2 days</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm">
+                                            <button class="text-corporate-blue hover:underline">View</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">INV-2023-0041</td>
+                                        <td class="px-4 py-3 text-sm text-gray-900">Pharma Supplies Inc.</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">Oct 17, 2023</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">$9,850.00</td>
+                                        <td class="px-4 py-3 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-success-green bg-opacity-10 text-success-green">Approved</span>
+                                        </td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">1.5 days</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm">
+                                            <button class="text-corporate-blue hover:underline">View</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">INV-2023-0040</td>
+                                        <td class="px-4 py-3 text-sm text-gray-900">MediTest Labs</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">Oct 16, 2023</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">$6,720.00</td>
+                                        <td class="px-4 py-3 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-success-green bg-opacity-10 text-success-green">Approved</span>
+                                        </td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">1.8 days</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm">
+                                            <button class="text-corporate-blue hover:underline">View</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">INV-2023-0039</td>
+                                        <td class="px-4 py-3 text-sm text-gray-900">Laboratory Equipment Co.</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">Oct 15, 2023</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">$7,780.00</td>
+                                        <td class="px-4 py-3 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-error-red bg-opacity-10 text-error-red">Rejected</span>
+                                        </td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">2.1 days</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm">
+                                            <button class="text-corporate-blue hover:underline">View</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">INV-2023-0038</td>
+                                        <td class="px-4 py-3 text-sm text-gray-900">Medical Supplies Direct</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">Oct 14, 2023</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">$5,430.00</td>
+                                        <td class="px-4 py-3 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-success-green bg-opacity-10 text-success-green">Approved</span>
+                                        </td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">1.3 days</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm">
+                                            <button class="text-corporate-blue hover:underline">View</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="px-4 py-3 border-t border-gray-200 flex justify-between items-center">
+                            <p class="text-sm text-gray-500">Showing 5 of 248 invoices</p>
+                            <div class="flex space-x-1">
+                                <button class="px-3 py-1 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50" disabled>
+                                    Previous
+                                </button>
+                                <button class="px-3 py-1 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors">
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Saved Reports -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
+                <div class="px-4 py-3 border-b border-gray-200">
+                    <h3 class="text-md font-medium text-gray-800">Saved Reports</h3>
+                </div>
+                <div class="p-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="border border-gray-200 rounded-md p-4 hover:shadow-md transition-all">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="text-md font-medium text-gray-800">Monthly Invoice Summary</h4>
+                                    <p class="text-sm text-gray-500 mt-1">Last generated: Oct 15, 2023</p>
+                                </div>
+                                <div class="flex space-x-1">
+                                    <button class="p-1 rounded-md hover:bg-gray-100">
+                                        <i data-lucide="download" class="w-4 h-4 text-gray-500"></i>
+                                    </button>
+                                    <button class="p-1 rounded-md hover:bg-gray-100">
+                                        <i data-lucide="more-vertical" class="w-4 h-4 text-gray-500"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex items-center mt-3">
+                                <i data-lucide="file-bar-chart" class="w-5 h-5 text-corporate-blue mr-2"></i>
+                                <span class="text-sm">PDF Report</span>
+                            </div>
+                        </div>
+                        <div class="border border-gray-200 rounded-md p-4 hover:shadow-md transition-all">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="text-md font-medium text-gray-800">Vendor Performance Q3</h4>
+                                    <p class="text-sm text-gray-500 mt-1">Last generated: Oct 10, 2023</p>
+                                </div>
+                                <div class="flex space-x-1">
+                                    <button class="p-1 rounded-md hover:bg-gray-100">
+                                        <i data-lucide="download" class="w-4 h-4 text-gray-500"></i>
+                                    </button>
+                                    <button class="p-1 rounded-md hover:bg-gray-100">
+                                        <i data-lucide="more-vertical" class="w-4 h-4 text-gray-500"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex items-center mt-3">
+                                <i data-lucide="file-spreadsheet" class="w-5 h-5 text-success-green mr-2"></i>
+                                <span class="text-sm">Excel Report</span>
+                            </div>
+                        </div>
+                        <div class="border border-gray-200 rounded-md p-4 hover:shadow-md transition-all">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="text-md font-medium text-gray-800">OCR Accuracy Analysis</h4>
+                                    <p class="text-sm text-gray-500 mt-1">Last generated: Oct 5, 2023</p>
+                                </div>
+                                <div class="flex space-x-1">
+                                    <button class="p-1 rounded-md hover:bg-gray-100">
+                                        <i data-lucide="download" class="w-4 h-4 text-gray-500"></i>
+                                    </button>
+                                    <button class="p-1 rounded-md hover:bg-gray-100">
+                                        <i data-lucide="more-vertical" class="w-4 h-4 text-gray-500"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex items-center mt-3">
+                                <i data-lucide="file-bar-chart" class="w-5 h-5 text-corporate-blue mr-2"></i>
+                                <span class="text-sm">PDF Report</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Report Schedule -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
+                <div class="px-4 py-3 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="text-md font-medium text-gray-800">Scheduled Reports</h3>
+                    <button class="px-3 py-1 text-sm border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors flex items-center">
+                        <i data-lucide="plus" class="w-4 h-4 mr-1"></i>
+                        <span>Add Schedule</span>
+                    </button>
+                </div>
+                <div class="p-4">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Report Name</th>
+                                    <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Frequency</th>
+                                    <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Recipients</th>
+                                    <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Next Run</th>
+                                    <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">Monthly Invoice Summary</td>
+                                    <td class="px-4 py-3 text-sm text-gray-500">Monthly</td>
+                                    <td class="px-4 py-3 text-sm text-gray-500">3 recipients</td>
+                                    <td class="px-4 py-3 text-sm text-gray-500">Nov 1, 2023</td>
+                                    <td class="px-4 py-3 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs rounded-full bg-success-green bg-opacity-10 text-success-green">Active</span>
+                                    </td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm">
+                                        <button class="text-corporate-blue hover:underline mr-2">Edit</button>
+                                        <button class="text-gray-500 hover:underline">Pause</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">Weekly Processing Performance</td>
+                                    <td class="px-4 py-3 text-sm text-gray-500">Weekly</td>
+                                    <td class="px-4 py-3 text-sm text-gray-500">2 recipients</td>
+                                    <td class="px-4 py-3 text-sm text-gray-500">Oct 23, 2023</td>
+                                    <td class="px-4 py-3 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs rounded-full bg-success-green bg-opacity-10 text-success-green">Active</span>
+                                    </td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm">
+                                        <button class="text-corporate-blue hover:underline mr-2">Edit</button>
+                                        <button class="text-gray-500 hover:underline">Pause</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">Quarterly Vendor Analysis</td>
+                                    <td class="px-4 py-3 text-sm text-gray-500">Quarterly</td>
+                                    <td class="px-4 py-3 text-sm text-gray-500">5 recipients</td>
+                                    <td class="px-4 py-3 text-sm text-gray-500">Jan 1, 2024</td>
+                                    <td class="px-4 py-3 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs rounded-full bg-gray-200 text-gray-600">Paused</span>
+                                    </td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm">
+                                        <button class="text-corporate-blue hover:underline mr-2">Edit</button>
+                                        <button class="text-success-green hover:underline">Resume</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create Report Modal -->
+    <div id="create-report-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-medium text-gray-800">Create New Report</h3>
+                <button id="close-modal" class="p-1 rounded-full hover:bg-gray-100">
+                    <i data-lucide="x" class="w-5 h-5 text-gray-500"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Report Name</label>
+                        <input type="text" placeholder="Enter report name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Report Type</label>
+                        <div class="relative">
+                            <select class="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                                <option>Invoice Summary</option>
+                                <option>Processing Performance</option>
+                                <option>Vendor Analysis</option>
+                                <option>OCR Accuracy</option>
+                                <option>SAP Integration</option>
+                                <option>Custom Report</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Date Range</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1">From</label>
+                                <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1">To</label>
+                                <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Include Data</label>
+                        <div class="space-y-2">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="include-summary" class="rounded text-corporate-blue focus:ring-corporate-blue" checked>
+                                <label for="include-summary" class="ml-2 text-sm text-gray-700">Summary Statistics</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="include-charts" class="rounded text-corporate-blue focus:ring-corporate-blue" checked>
+                                <label for="include-charts" class="ml-2 text-sm text-gray-700">Charts and Graphs</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="include-table" class="rounded text-corporate-blue focus:ring-corporate-blue" checked>
+                                <label for="include-table" class="ml-2 text-sm text-gray-700">Data Table</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="include-vendor" class="rounded text-corporate-blue focus:ring-corporate-blue">
+                                <label for="include-vendor" class="ml-2 text-sm text-gray-700">Vendor Breakdown</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Format</label>
+                        <div class="flex space-x-4">
+                            <div class="flex items-center">
+                                <input type="radio" id="format-pdf" name="format" class="text-corporate-blue focus:ring-corporate-blue" checked>
+                                <label for="format-pdf" class="ml-2 text-sm text-gray-700">PDF</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="radio" id="format-excel" name="format" class="text-corporate-blue focus:ring-corporate-blue">
+                                <label for="format-excel" class="ml-2 text-sm text-gray-700">Excel</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="radio" id="format-csv" name="format" class="text-corporate-blue focus:ring-corporate-blue">
+                                <label for="format-csv" class="ml-2 text-sm text-gray-700">CSV</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Schedule (Optional)</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="relative">
+                                <select class="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                                    <option>One-time</option>
+                                    <option>Daily</option>
+                                    <option>Weekly</option>
+                                    <option>Monthly</option>
+                                    <option>Quarterly</option>
+                                </select>
+                                <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                                    <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                                </div>
+                            </div>
+                            <input type="email" placeholder="Email recipients (optional)" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-2">
+                <button class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors">
+                    Cancel
+                </button>
+                <button class="px-4 py-2 bg-corporate-blue text-white rounded-md hover:bg-blue-700 transition-colors">
+                    Generate Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Dropdown Toggle -->
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Mobile sidebar toggle
+        document.getElementById('sidebar-toggle').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        });
+
+        // Export dropdown toggle
+        const exportButton = document.getElementById('export-button');
+        const exportDropdown = document.getElementById('export-dropdown');
+
+        exportButton.addEventListener('click', function() {
+            exportDropdown.classList.toggle('hidden');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!exportButton.contains(event.target) && !exportDropdown.contains(event.target)) {
+                exportDropdown.classList.add('hidden');
+            }
+        });
+
+        // Tab switching functionality
+        const tabButtons = document.querySelectorAll('.border-b button');
+        
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Reset all tabs
+                tabButtons.forEach(btn => {
+                    btn.classList.remove('text-corporate-blue', 'border-b-2', 'border-corporate-blue');
+                    btn.classList.add('text-gray-500', 'hover:text-gray-700');
+                });
+                
+                // Set active tab
+                this.classList.add('text-corporate-blue', 'border-b-2', 'border-corporate-blue');
+                this.classList.remove('text-gray-500', 'hover:text-gray-700');
+            });
+        });
+
+        // Create Report Modal
+        const createReportModal = document.getElementById('create-report-modal');
+        const closeModal = document.getElementById('close-modal');
+        const createReportButton = document.querySelector('button:contains("Create Report")');
+
+        // Show create report modal
+        document.querySelector('.bg-corporate-blue').addEventListener('click', function() {
+            createReportModal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        });
+
+        // Close modal
+        closeModal.addEventListener('click', function() {
+            createReportModal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        });
+
+        // Close modal when clicking outside
+        createReportModal.addEventListener('click', function(e) {
+            if (e.target === createReportModal) {
+                createReportModal.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
+        });
+
+        // Polyfill for :contains selector
+        document.querySelectorAll('button').forEach(button => {
+            if (button.textContent.includes('Create Report')) {
+                button.addEventListener('click', function() {
+                    createReportModal.classList.remove('hidden');
+                    document.body.classList.add('overflow-hidden');
+                });
+            }
+        });
+
+        // Initialize Charts
+        document.addEventListener('DOMContentLoaded', function() {
+            // Invoice Volume Chart
+            const invoiceVolumeCtx = document.getElementById('invoiceVolumeChart').getContext('2d');
+            const invoiceVolumeChart = new Chart(invoiceVolumeCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+                    datasets: [{
+                        label: 'Invoice Count',
+                        data: [42, 38, 45, 50, 53, 48],
+                        backgroundColor: 'rgba(30, 64, 175, 0.6)',
+                        borderColor: 'rgba(30, 64, 175, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    tooltips: {
+                        bodyFontSize: 10
+                    },
+                    layout: {
+                        padding: {
+                            top: 10,
+                            bottom: 10
+                        }
+                    }
+                }
+            });
+
+            // Invoice Value Chart
+        const invoiceValueCtx = document.getElementById('invoiceValueChart').getContext('2d');
+        const invoiceValueChart = new Chart(invoiceValueCtx, {
+            type: 'bar',
+            data: {
+                labels: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+                datasets: [{
+                    label: 'Invoice Value',
+                    data: [10000, 12000, 15000, 18000, 20000, 22000],
+                    backgroundColor: 'rgba(245, 158, 11, 0.6)',
+                    borderColor: 'rgba(245, 158, 11, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1000
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                tooltips: {
+                    bodyFontSize: 10
+                },
+                layout: {
+                    padding: {
+                        top: 10,
+                        bottom: 10
+                    }
+                }
+            }
+        });
+
+        // Payment Status Chart
+        const paymentStatusCtx = document.getElementById('paymentStatusChart').getContext('2d');
+        const paymentStatusChart = new Chart(paymentStatusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Paid', 'Unpaid'],
+                datasets: [{
+                    data: [60, 40],
+                    backgroundColor: ['rgba(34, 197, 94, 0.6)', 'rgba(239, 68, 68, 0.6)'],
+                    borderColor: ['rgba(34, 197, 94, 1)', 'rgba(239, 68, 68, 1)'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                tooltips: {
+                    bodyFontSize: 10
+                },
+                layout: {
+                    padding: {
+                        top: 10,
+                        bottom: 10
+                    }
+                }
+            }
+        });
+        
+        // Payment Trend Chart
+        const paymentTrendCtx = document.getElementById('paymentTrendChart').getContext('2d');
+        const paymentTrendChart = new Chart(paymentTrendCtx, {
+            type: 'line',
+            data: {
+                labels: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+                datasets: [{
+                    label: 'Payment Trend',
+                    data: [1000, 1200, 1500, 1800, 2000, 2200],
+                    backgroundColor: 'rgba(30, 64, 175, 0.6)',
+                    borderColor: 'rgba(30, 64, 175, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 100
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                tooltips: {
+                    bodyFontSize: 10
+                },
+                layout: {
+                    padding: {
+                        top: 10,
+                        bottom: 10
+                    }
+                }
+            }
+        });
+        });
+
+        // Close Modal
+        document.querySelectorAll('.close-modal').forEach(button => {
+            button.addEventListener('click', function() {
+                createReportModal.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            });
+        });
+</script>
+</body>
+</html>

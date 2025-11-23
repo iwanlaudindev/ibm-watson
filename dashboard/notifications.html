@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvioAI - Notification & Alert System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'corporate-blue': '#1e40af',
+                        'success-green': '#10b981',
+                        'warning-amber': '#f59e0b',
+                        'error-red': '#ef4444',
+                        'info-blue': '#3b82f6',
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+        .hover-scale:hover {
+            transform: scale(1.02);
+        }
+        @media print {
+            .no-print {
+                display: none;
+            }
+            .print-only {
+                display: block;
+            }
+        }
+        .skeleton {
+            animation: skeleton-loading 1s linear infinite alternate;
+        }
+        @keyframes skeleton-loading {
+            0% {
+                background-color: rgba(200, 200, 200, 0.1);
+            }
+            100% {
+                background-color: rgba(200, 200, 200, 0.3);
+            }
+        }
+        .pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        .badge-pulse {
+            animation: badge-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes badge-pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+        .slide-in {
+            animation: slide-in 0.3s ease-out forwards;
+        }
+        @keyframes slide-in {
+            from {
+                transform: translateX(100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+        .slide-out {
+            animation: slide-out 0.3s ease-in forwards;
+        }
+        @keyframes slide-out {
+            from {
+                transform: translateX(0);
+            }
+            to {
+                transform: translateX(100%);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <button id="sidebar-toggle" class="md:hidden p-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="menu" class="w-6 h-6 text-gray-600"></i>
+                </button>
+                <div class="flex items-center">
+                    <img src="assets/iap-logo.png" alt="Company Logo" class="w-8 h-8 rounded-full">
+                    <span class="text-corporate-blue font-bold text-xl">InvioAI</span>
+                    <span class="hidden md:inline-block text-gray-500 ml-2">| Invoice Processing Powered by AI</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <button id="notification-button" class="p-2 rounded-full hover:bg-gray-100 relative">
+                        <i data-lucide="bell" class="w-5 h-5 text-gray-600"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-error-red rounded-full badge-pulse"></span>
+                    </button>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-corporate-blue text-white flex items-center justify-center font-medium">
+                        JD
+                    </div>
+                    <span class="hidden md:inline-block text-sm font-medium">John Doe</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 transform -translate-x-full md:translate-x-0 md:relative w-64 bg-white border-r border-gray-200 h-screen transition-all duration-300 z-40 pt-16 md:pt-0">
+            <nav class="p-4 space-y-1">
+                <a href="main-dashboard.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 text-gray-500"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="invoice-upload.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="upload" class="w-5 h-5 text-gray-500"></i>
+                    <span>Process Invoice</span>
+                </a>
+                <a href="data-verification.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="check-square" class="w-5 h-5 text-gray-500"></i>
+                    <span>Data Verification</span>
+                </a>
+                <a href="finance-approval.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="check-circle" class="w-5 h-5 text-gray-500"></i>
+                    <span>Approvals</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="database" class="w-5 h-5 text-gray-500"></i>
+                    <span>SAP Integration</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="bar-chart" class="w-5 h-5 text-gray-500"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="notifications.html" class="flex items-center space-x-3 px-3 py-2 rounded-md bg-corporate-blue bg-opacity-10 text-corporate-blue font-medium">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span>Notifications</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="settings" class="w-5 h-5 text-gray-500"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-6 overflow-y-auto h-screen pt-16">
+            <!-- Breadcrumbs -->
+            <div class="flex items-center text-sm text-gray-500 mb-6">
+                <a href="main-dashboard.html" class="hover:text-corporate-blue">Home</a>
+                <i data-lucide="chevron-right" class="w-4 h-4 mx-2"></i>
+                <span class="text-gray-700 font-medium">Notifications</span>
+            </div>
+
+            <!-- Page Header -->
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Notification & Alert System</h1>
+                    <p class="text-gray-500 mt-1">Manage your notification preferences and view alert history</p>
+                </div>
+                <div class="mt-4 md:mt-0 flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
+                    <button class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center">
+                        <i data-lucide="bell-off" class="w-4 h-4 mr-2"></i>
+                        <span>Mute All (1h)</span>
+                    </button>
+                    <button class="px-4 py-2 bg-corporate-blue text-white rounded-md hover:bg-blue-700 transition-colors flex items-center justify-center">
+                        <i data-lucide="settings" class="w-4 h-4 mr-2"></i>
+                        <span>Configure Alerts</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Notification Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover-scale transition-all">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">Unread</p>
+                            <p class="text-2xl font-bold text-gray-800 mt-1">3</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-error-red bg-opacity-10 flex items-center justify-center">
+                            <i data-lucide="bell-ring" class="w-5 h-5 text-error-red"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover-scale transition-all">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">Today</p>
+                            <p class="text-2xl font-bold text-gray-800 mt-1">12</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-info-blue bg-opacity-10 flex items-center justify-center">
+                            <i data-lucide="calendar" class="w-5 h-5 text-info-blue"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover-scale transition-all">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">High Priority</p>
+                            <p class="text-2xl font-bold text-gray-800 mt-1">2</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-warning-amber bg-opacity-10 flex items-center justify-center">
+                            <i data-lucide="alert-triangle" class="w-5 h-5 text-warning-amber"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover-scale transition-all">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">This Week</p>
+                            <p class="text-2xl font-bold text-gray-800 mt-1">47</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-success-green bg-opacity-10 flex items-center justify-center">
+                            <i data-lucide="bar-chart" class="w-5 h-5 text-success-green"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notification Tabs -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
+                <div class="border-b border-gray-200">
+                    <div class="flex overflow-x-auto">
+                        <button class="px-4 py-3 text-sm font-medium text-corporate-blue border-b-2 border-corporate-blue whitespace-nowrap">All Notifications</button>
+                        <button class="px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 whitespace-nowrap">System Alerts</button>
+                        <button class="px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 whitespace-nowrap">Approval Requests</button>
+                        <button class="px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 whitespace-nowrap">Discrepancies</button>
+                        <button class="px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 whitespace-nowrap">SAP Updates</button>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-md font-medium text-gray-800">Recent Notifications</h3>
+                        <div class="flex space-x-2">
+                            <div class="relative">
+                                <input type="text" placeholder="Search notifications..." class="pl-8 pr-4 py-1 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-2 top-1/2 transform -translate-y-1/2"></i>
+                            </div>
+                            <button class="p-1 rounded-md hover:bg-gray-100">
+                                <i data-lucide="filter" class="w-5 h-5 text-gray-500"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Notification List -->
+                    <div class="space-y-2">
+                        <!-- Unread Notification -->
+                        <div class="p-3 rounded-md bg-blue-50 border-l-4 border-corporate-blue">
+                            <div class="flex items-start">
+                                <div class="w-10 h-10 rounded-full bg-warning-amber bg-opacity-20 flex items-center justify-center mr-3 flex-shrink-0">
+                                    <i data-lucide="alert-triangle" class="w-5 h-5 text-warning-amber"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between items-start">
+                                        <h4 class="text-sm font-medium text-gray-800">Invoice Discrepancy Detected</h4>
+                                        <div class="flex items-center">
+                                            <span class="px-2 py-0.5 text-xs rounded-full bg-error-red bg-opacity-10 text-error-red mr-2">High Priority</span>
+                                            <span class="text-xs text-gray-500">10 min ago</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-gray-600 mt-1">Invoice #INV-2023-0042 has a quantity discrepancy with MIGO records. 5 items affected.</p>
+                                    <div class="flex items-center mt-2">
+                                        <button class="text-xs text-corporate-blue hover:underline mr-4">View Details</button>
+                                        <button class="text-xs text-gray-500 hover:underline">Mark as Read</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Unread Notification -->
+                        <div class="p-3 rounded-md bg-blue-50 border-l-4 border-corporate-blue">
+                            <div class="flex items-start">
+                                <div class="w-10 h-10 rounded-full bg-success-green bg-opacity-20 flex items-center justify-center mr-3 flex-shrink-0">
+                                    <i data-lucide="check-circle" class="w-5 h-5 text-success-green"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between items-start">
+                                        <h4 class="text-sm font-medium text-gray-800">Invoice Approved</h4>
+                                        <div class="flex items-center">
+                                            <span class="text-xs text-gray-500">1 hour ago</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-gray-600 mt-1">Invoice #INV-2023-0041 has been approved by Finance Manager Sarah Johnson.</p>
+                                    <div class="flex items-center mt-2">
+                                        <button class="text-xs text-corporate-blue hover:underline mr-4">View Invoice</button>
+                                        <button class="text-xs text-gray-500 hover:underline">Mark as Read</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Unread Notification -->
+                        <div class="p-3 rounded-md bg-blue-50 border-l-4 border-corporate-blue">
+                            <div class="flex items-start">
+                                <div class="w-10 h-10 rounded-full bg-info-blue bg-opacity-20 flex items-center justify-center mr-3 flex-shrink-0">
+                                    <i data-lucide="database" class="w-5 h-5 text-info-blue"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between items-start">
+                                        <h4 class="text-sm font-medium text-gray-800">SAP Integration Complete</h4>
+                                        <div class="flex items-center">
+                                            <span class="text-xs text-gray-500">2 hours ago</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-gray-600 mt-1">3 invoices have been successfully integrated with SAP. Total value: $24,350.00</p>
+                                    <div class="flex items-center mt-2">
+                                        <button class="text-xs text-corporate-blue hover:underline mr-4">View Report</button>
+                                        <button class="text-xs text-gray-500 hover:underline">Mark as Read</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Read Notification -->
+                        <div class="p-3 rounded-md border border-gray-200">
+                            <div class="flex items-start">
+                                <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mr-3 flex-shrink-0">
+                                    <i data-lucide="upload" class="w-5 h-5 text-gray-500"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between items-start">
+                                        <h4 class="text-sm font-medium text-gray-800">New Invoice Uploaded</h4>
+                                        <div class="flex items-center">
+                                            <span class="text-xs text-gray-500">Yesterday, 4:30 PM</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-gray-600 mt-1">Invoice #INV-2023-0040 has been uploaded and is ready for processing.</p>
+                                    <div class="flex items-center mt-2">
+                                        <button class="text-xs text-corporate-blue hover:underline">View Invoice</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Read Notification -->
+                        <div class="p-3 rounded-md border border-gray-200">
+                            <div class="flex items-start">
+                                <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mr-3 flex-shrink-0">
+                                    <i data-lucide="alert-octagon" class="w-5 h-5 text-gray-500"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between items-start">
+                                        <h4 class="text-sm font-medium text-gray-800">OCR Confidence Low</h4>
+                                        <div class="flex items-center">
+                                            <span class="text-xs text-gray-500">Yesterday, 2:15 PM</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-gray-600 mt-1">Invoice #INV-2023-0039 has low OCR confidence (65%). Manual verification recommended.</p>
+                                    <div class="flex items-center mt-2">
+                                        <button class="text-xs text-corporate-blue hover:underline">Review Invoice</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="flex justify-between items-center mt-6">
+                        <p class="text-sm text-gray-500">Showing 5 of 47 notifications</p>
+                        <div class="flex space-x-1">
+                            <button class="px-3 py-1 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50" disabled>
+                                Previous
+                            </button>
+                            <button class="px-3 py-1 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors">
+                                Next
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notification Settings -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <!-- Alert Configuration -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 col-span-1">
+                    <div class="px-4 py-3 border-b border-gray-200">
+                        <h3 class="text-md font-medium text-gray-800">Alert Configuration</h3>
+                    </div>
+                    <div class="p-4 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-800">Invoice Discrepancies</p>
+                                <p class="text-xs text-gray-500">Alert when invoice data doesn't match MIGO</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" value="" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-corporate-blue"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-800">Approval Requests</p>
+                                <p class="text-xs text-gray-500">Alert when invoices need your approval</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" value="" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-corporate-blue"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-800">OCR Confidence Low</p>
+                                <p class="text-xs text-gray-500">Alert when OCR confidence is below 75%</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" value="" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-corporate-blue"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-800">SAP Integration Status</p>
+                                <p class="text-xs text-gray-500">Alert on successful or failed integrations</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" value="" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-corporate-blue"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-800">System Maintenance</p>
+                                <p class="text-xs text-gray-500">Alert about scheduled maintenance</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" value="" class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-corporate-blue"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delivery Preferences -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 col-span-1">
+                    <div class="px-4 py-3 border-b border-gray-200">
+                        <h3 class="text-md font-medium text-gray-800">Delivery Preferences</h3>
+                    </div>
+                    <div class="p-4 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-800">In-App Notifications</p>
+                                <p class="text-xs text-gray-500">Receive notifications in the dashboard</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" value="" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-corporate-blue"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-800">Email Notifications</p>
+                                <p class="text-xs text-gray-500">Receive notifications via email</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" value="" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-corporate-blue"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-800">SMS Notifications</p>
+                                <p class="text-xs text-gray-500">Receive notifications via SMS</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" value="" class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-corporate-blue"></div>
+                            </label>
+                        </div>
+                        <div class="pt-2">
+                            <p class="text-sm font-medium text-gray-800 mb-2">Email Address</p>
+                            <input type="email" value="john.doe@InvioAI.com" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                        </div>
+                        <div class="pt-2">
+                            <p class="text-sm font-medium text-gray-800 mb-2">Mobile Number</p>
+                            <input type="tel" placeholder="+1 (555) 123-4567" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notification Schedule -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 col-span-1">
+                    <div class="px-4 py-3 border-b border-gray-200">
+                        <h3 class="text-md font-medium text-gray-800">Notification Schedule</h3>
+                    </div>
+                    <div class="p-4 space-y-4">
+                        <div>
+                            <p class="text-sm font-medium text-gray-800 mb-2">Daily Digest</p>
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs text-gray-500">Send a summary of all notifications</p>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" value="" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-corporate-blue"></div>
+                                </label>
+                            </div>
+                            <div class="mt-2">
+                                <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                                    <option>5:00 PM (End of day)</option>
+                                    <option>9:00 AM (Start of day)</option>
+                                    <option>12:00 PM (Midday)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="pt-2">
+                            <p class="text-sm font-medium text-gray-800 mb-2">Do Not Disturb</p>
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs text-gray-500">Pause all notifications during set hours</p>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" value="" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-corporate-blue"></div>
+                                </label>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 mt-2">
+                                <div>
+                                    <p class="text-xs text-gray-500 mb-1">From</p>
+                                    <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                                        <option>6:00 PM</option>
+                                        <option>7:00 PM</option>
+                                        <option>8:00 PM</option>
+                                        <option>9:00 PM</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500 mb-1">To</p>
+                                    <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                                        <option>8:00 AM</option>
+                                        <option>7:00 AM</option>
+                                        <option>6:00 AM</option>
+                                        <option>9:00 AM</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-2">
+                            <p class="text-sm font-medium text-gray-800 mb-2">Priority Settings</p>
+                            <div class="space-y-2">
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="high-priority" class="w-4 h-4 text-corporate-blue focus:ring-corporate-blue rounded" checked>
+                                    <label for="high-priority" class="ml-2 text-sm text-gray-700">Always notify for high priority alerts</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="approval-priority" class="w-4 h-4 text-corporate-blue focus:ring-corporate-blue rounded" checked>
+                                    <label for="approval-priority" class="ml-2 text-sm text-gray-700">Always notify for approval requests</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Save Button -->
+            <div class="flex justify-end mb-6">
+                <button class="px-6 py-2 bg-corporate-blue text-white rounded-md hover:bg-blue-700 transition-colors">
+                    Save Preferences
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Panel -->
+    <div id="notification-panel" class="fixed inset-y-0 right-0 w-80 bg-white shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-4 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white">
+            <h3 class="text-lg font-medium text-gray-800">Notifications</h3>
+            <button id="close-notification-panel" class="p-1 rounded-full hover:bg-gray-100">
+                <i data-lucide="x" class="w-5 h-5 text-gray-500"></i>
+            </button>
+        </div>
+        <div class="p-4 overflow-y-auto h-full pb-20">
+            <div class="flex justify-between items-center mb-4">
+                <p class="text-sm font-medium text-gray-500">Recent</p>
+                <button class="text-xs text-corporate-blue hover:underline">Mark All as Read</button>
+            </div>
+            <div class="space-y-3">
+                <div class="p-3 rounded-md bg-blue-50">
+                    <div class="flex items-start">
+                        <div class="w-8 h-8 rounded-full bg-warning-amber bg-opacity-20 flex items-center justify-center mr-3 flex-shrink-0">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-warning-amber"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-800">Invoice Discrepancy</p>
+                            <p class="text-xs text-gray-600 mt-1">Invoice #INV-2023-0042 has quantity issues.</p>
+                            <p class="text-xs text-gray-500 mt-1">10 min ago</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-3 rounded-md bg-blue-50">
+                    <div class="flex items-start">
+                        <div class="w-8 h-8 rounded-full bg-success-green bg-opacity-20 flex items-center justify-center mr-3 flex-shrink-0">
+                            <i data-lucide="check-circle" class="w-4 h-4 text-success-green"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-800">Invoice Approved</p>
+                            <p class="text-xs text-gray-600 mt-1">Invoice #INV-2023-0041 approved by Sarah.</p>
+                            <p class="text-xs text-gray-500 mt-1">1 hour ago</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-3 rounded-md bg-blue-50">
+                    <div class="flex items-start">
+                        <div class="w-8 h-8 rounded-full bg-info-blue bg-opacity-20 flex items-center justify-center mr-3 flex-shrink-0">
+                            <i data-lucide="database" class="w-4 h-4 text-info-blue"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-800">SAP Integration</p>
+                            <p class="text-xs text-gray-600 mt-1">3 invoices integrated with SAP.</p>
+                            <p class="text-xs text-gray-500 mt-1">2 hours ago</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 mb-2">
+                <p class="text-sm font-medium text-gray-500">Earlier</p>
+            </div>
+            <div class="space-y-3">
+                <div class="p-3 rounded-md border border-gray-200">
+                    <div class="flex items-start">
+                        <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center mr-3 flex-shrink-0">
+                            <i data-lucide="upload" class="w-4 h-4 text-gray-500"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-800">New Invoice</p>
+                            <p class="text-xs text-gray-600 mt-1">Invoice #INV-2023-0040 uploaded.</p>
+                            <p class="text-xs text-gray-500 mt-1">Yesterday</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-3 rounded-md border border-gray-200">
+                    <div class="flex items-start">
+                        <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center mr-3 flex-shrink-0">
+                            <i data-lucide="alert-octagon" class="w-4 h-4 text-gray-500"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-800">OCR Confidence</p>
+                            <p class="text-xs text-gray-600 mt-1">Low confidence (65%) for INV-2023-0039.</p>
+                            <p class="text-xs text-gray-500 mt-1">Yesterday</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center">
+                <a href="notifications.html" class="text-sm text-corporate-blue hover:underline">View All Notifications</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-notification" class="fixed bottom-4 right-4 bg-white rounded-lg shadow-lg border border-gray-200 p-4 flex items-start space-x-3 max-w-sm transform translate-y-10 opacity-0 transition-all duration-300 z-40">
+        <div class="w-8 h-8 rounded-full bg-success-green bg-opacity-20 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="check" class="w-5 h-5 text-success-green"></i>
+        </div>
+        <div>
+            <h4 class="text-sm font-medium text-gray-800">Preferences Saved</h4>
+            <p class="text-xs text-gray-500 mt-1">Your notification preferences have been updated successfully.</p>
+        </div>
+        <button class="p-1 rounded-full hover:bg-gray-100 flex-shrink-0">
+            <i data-lucide="x" class="w-4 h-4 text-gray-400"></i>
+        </button>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Mobile sidebar toggle
+        document.getElementById('sidebar-toggle').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        });
+
+        // Notification panel toggle
+        const notificationButton = document.getElementById('notification-button');
+        const notificationPanel = document.getElementById('notification-panel');
+        const closeNotificationPanel = document.getElementById('close-notification-panel');
+        const toastNotification = document.getElementById('toast-notification');
+
+        notificationButton.addEventListener('click', function() {
+            notificationPanel.classList.toggle('translate-x-full');
+            if (!notificationPanel.classList.contains('translate-x-full')) {
+                notificationPanel.classList.add('slide-in');
+                setTimeout(() => {
+                    notificationPanel.classList.remove('slide-in');
+                }, 300);
+            } else {
+                notificationPanel.classList.add('slide-out');
+                setTimeout(() => {
+                    notificationPanel.classList.remove('slide-out');
+                }, 300);
+            }
+        });
+
+        closeNotificationPanel.addEventListener('click', function() {
+            notificationPanel.classList.add('translate-x-full');
+            notificationPanel.classList.add('slide-out');
+            setTimeout(() => {
+                notificationPanel.classList.remove('slide-out');
+            }, 300);
+        });
+
+        // Show toast notification
+        function showToast() {
+            toastNotification.classList.remove('translate-y-10', 'opacity-0');
+            
+            setTimeout(() => {
+                toastNotification.classList.add('translate-y-10', 'opacity-0');
+            }, 5000);
+        }
+
+        // Close toast notification
+        toastNotification.querySelector('button').addEventListener('click', function() {
+            toastNotification.classList.add('translate-y-10', 'opacity-0');
+        });
+
+        // Demo: Save preferences button
+        document.querySelector('.bg-corporate-blue').addEventListener('click', function() {
+            showToast();
+        });
+
+        // Mark as read functionality
+        document.querySelectorAll('button:contains("Mark as Read")').forEach(button => {
+            button.addEventListener('click', function() {
+                const notification = this.closest('.bg-blue-50');
+                if (notification) {
+                    notification.classList.remove('bg-blue-50', 'border-l-4', 'border-corporate-blue');
+                    notification.classList.add('border', 'border-gray-200');
+                    this.parentNode.removeChild(this);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvioAI - Finance Approval Workflow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'corporate-blue': '#1e40af',
+                        'success-green': '#10b981',
+                        'warning-amber': '#f59e0b',
+                        'error-red': '#ef4444',
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+        .hover-scale:hover {
+            transform: scale(1.02);
+        }
+        @media print {
+            .no-print {
+                display: none;
+            }
+            .print-only {
+                display: block;
+            }
+        }
+        .skeleton {
+            animation: skeleton-loading 1s linear infinite alternate;
+        }
+        @keyframes skeleton-loading {
+            0% {
+                background-color: rgba(200, 200, 200, 0.1);
+            }
+            100% {
+                background-color: rgba(200, 200, 200, 0.3);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <button id="sidebar-toggle" class="md:hidden p-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="menu" class="w-6 h-6 text-gray-600"></i>
+                </button>
+                <div class="flex items-center">
+                    <img src="assets/iap-logo.png" alt="Company Logo" class="w-8 h-8 rounded-full">
+                    <span class="text-corporate-blue font-bold text-xl">InvioAI</span>
+                    <span class="hidden md:inline-block text-gray-500 ml-2">| Invoice Processing Powered by AI</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <button class="p-2 rounded-full hover:bg-gray-100 relative">
+                        <i data-lucide="bell" class="w-5 h-5 text-gray-600"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-error-red rounded-full"></span>
+                    </button>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-corporate-blue text-white flex items-center justify-center font-medium">
+                        JD
+                    </div>
+                    <span class="hidden md:inline-block text-sm font-medium">John Doe</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 transform -translate-x-full md:translate-x-0 md:relative w-64 bg-white border-r border-gray-200 h-screen transition-all duration-300 z-40 pt-16 md:pt-0">
+            <nav class="p-4 space-y-1">
+                <a href="main-dashboard.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 text-gray-500"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="invoice-upload.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="upload" class="w-5 h-5 text-gray-500"></i>
+                    <span>Process Invoice</span>
+                </a>
+                <a href="data-verification.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="check-square" class="w-5 h-5 text-gray-500"></i>
+                    <span>Data Verification</span>
+                </a>
+                <a href="finance-approval.html" class="flex items-center space-x-3 px-3 py-2 rounded-md bg-corporate-blue bg-opacity-10 text-corporate-blue font-medium">
+                    <i data-lucide="check-circle" class="w-5 h-5 text-gray-500"></i>
+                    <span>Approvals</span>
+                </a>
+                <a href="sap-integration.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="database" class="w-5 h-5 text-gray-500"></i>
+                    <span>SAP Integration</span>
+                </a>
+                <a href="reports.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="bar-chart" class="w-5 h-5"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="notifications.html" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="bell" class="w-5 h-5 text-gray-500"></i>
+                    <span>Notifications</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-gray-100">
+                    <i data-lucide="settings" class="w-5 h-5 text-gray-500"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-6 overflow-y-auto h-screen pt-16">
+            <!-- Breadcrumbs -->
+            <div class="flex items-center text-sm text-gray-500 mb-6">
+                <a href="#" class="hover:text-corporate-blue">Home</a>
+                <i data-lucide="chevron-right" class="w-4 h-4 mx-2"></i>
+                <span class="text-gray-700 font-medium">Finance Approval</span>
+            </div>
+
+            <!-- Page Header -->
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Finance Approval Workflow</h1>
+                    <p class="text-gray-500 mt-1">Review and approve pending invoices</p>
+                </div>
+                <div class="mt-4 md:mt-0 flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
+                    <div class="relative">
+                        <input type="text" placeholder="Search invoices..." class="pl-9 pr-4 py-2 border border-gray-300 rounded-md w-full focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent">
+                        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-3"></i>
+                    </div>
+                    <button class="px-4 py-2 bg-corporate-blue text-white rounded-md hover:bg-blue-700 transition-colors flex items-center justify-center">
+                        <i data-lucide="filter" class="w-4 h-4 mr-2"></i>
+                        <span>Filter</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Approval Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover-scale transition-all">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-gray-500 text-sm font-medium">Pending Approval</h3>
+                        <span class="w-8 h-8 rounded-full bg-warning-amber bg-opacity-20 flex items-center justify-center">
+                            <i data-lucide="clock" class="w-4 h-4 text-warning-amber"></i>
+                        </span>
+                    </div>
+                    <p class="text-2xl font-bold mt-2">24</p>
+                    <div class="flex items-center mt-2 text-xs">
+                        <span class="text-warning-amber flex items-center">
+                            <i data-lucide="arrow-up" class="w-3 h-3 mr-1"></i>
+                            12%
+                        </span>
+                        <span class="text-gray-500 ml-2">vs last week</span>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover-scale transition-all">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-gray-500 text-sm font-medium">Approved Today</h3>
+                        <span class="w-8 h-8 rounded-full bg-success-green bg-opacity-20 flex items-center justify-center">
+                            <i data-lucide="check" class="w-4 h-4 text-success-green"></i>
+                        </span>
+                    </div>
+                    <p class="text-2xl font-bold mt-2">18</p>
+                    <div class="flex items-center mt-2 text-xs">
+                        <span class="text-success-green flex items-center">
+                            <i data-lucide="arrow-up" class="w-3 h-3 mr-1"></i>
+                            8%
+                        </span>
+                        <span class="text-gray-500 ml-2">vs yesterday</span>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover-scale transition-all">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-gray-500 text-sm font-medium">Rejected</h3>
+                        <span class="w-8 h-8 rounded-full bg-error-red bg-opacity-20 flex items-center justify-center">
+                            <i data-lucide="x" class="w-4 h-4 text-error-red"></i>
+                        </span>
+                    </div>
+                    <p class="text-2xl font-bold mt-2">3</p>
+                    <div class="flex items-center mt-2 text-xs">
+                        <span class="text-error-red flex items-center">
+                            <i data-lucide="arrow-down" class="w-3 h-3 mr-1"></i>
+                            5%
+                        </span>
+                        <span class="text-gray-500 ml-2">vs last week</span>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover-scale transition-all">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-gray-500 text-sm font-medium">Total Value</h3>
+                        <span class="w-8 h-8 rounded-full bg-corporate-blue bg-opacity-20 flex items-center justify-center">
+                            <i data-lucide="dollar-sign" class="w-4 h-4 text-corporate-blue"></i>
+                        </span>
+                    </div>
+                    <p class="text-2xl font-bold mt-2">$128,450</p>
+                    <div class="flex items-center mt-2 text-xs">
+                        <span class="text-success-green flex items-center">
+                            <i data-lucide="arrow-up" class="w-3 h-3 mr-1"></i>
+                            15%
+                        </span>
+                        <span class="text-gray-500 ml-2">vs last month</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approval Queue -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mb-6">
+                <div class="p-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                    <h2 class="text-lg font-semibold text-gray-800">Pending Approval Queue</h2>
+                    <div class="mt-2 sm:mt-0 flex items-center space-x-2">
+                        <button class="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50 transition-colors flex items-center">
+                            <i data-lucide="check-square" class="w-4 h-4 mr-1"></i>
+                            <span>Bulk Approve</span>
+                        </button>
+                        <button class="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50 transition-colors flex items-center">
+                            <i data-lucide="download" class="w-4 h-4 mr-1"></i>
+                            <span>Export</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-50">
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    <div class="flex items-center">
+                                        <input type="checkbox" class="rounded text-corporate-blue focus:ring-corporate-blue mr-2">
+                                        Invoice ID
+                                    </div>
+                                </th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vendor</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">OCR Confidence</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr class="hover:bg-gray-50 transition-colors cursor-pointer">
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <input type="checkbox" class="rounded text-corporate-blue focus:ring-corporate-blue mr-2">
+                                        <span class="font-medium text-gray-900">#INV-2023-0042</span>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center font-medium mr-2">PH</div>
+                                        <div>
+                                            <div class="text-sm font-medium text-gray-900">Pharma Health Ltd</div>
+                                            <div class="text-xs text-gray-500">Supplier ID: S-1042</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">$24,500.00</div>
+                                    <div class="text-xs text-gray-500">USD</div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">Oct 15, 2023</div>
+                                    <div class="text-xs text-gray-500">Due: Oct 30, 2023</div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-warning-amber bg-opacity-10 text-warning-amber">Pending Approval</span>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="w-full bg-gray-200 rounded-full h-2 mr-2">
+                                            <div class="bg-success-green h-2 rounded-full" style="width: 92%"></div>
+                                        </div>
+                                        <span class="text-xs font-medium">92%</span>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm">
+                                    <div class="flex space-x-2">
+                                        <button class="p-1 rounded-full hover:bg-gray-100" title="View Details">
+                                            <i data-lucide="eye" class="w-4 h-4 text-gray-500"></i>
+                                        </button>
+                                        <button class="p-1 rounded-full hover:bg-gray-100" title="Approve">
+                                            <i data-lucide="check-circle" class="w-4 h-4 text-success-green"></i>
+                                        </button>
+                                        <button class="p-1 rounded-full hover:bg-gray-100" title="Reject">
+                                            <i data-lucide="x-circle" class="w-4 h-4 text-error-red"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 transition-colors cursor-pointer">
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <input type="checkbox" class="rounded text-corporate-blue focus:ring-corporate-blue mr-2">
+                                        <span class="font-medium text-gray-900">#INV-2023-0041</span>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 rounded-full bg-green-100 text-green-800 flex items-center justify-center font-medium mr-2">MP</div>
+                                        <div>
+                                            <div class="text-sm font-medium text-gray-900">MediPharma Inc.</div>
+                                            <div class="text-xs text-gray-500">Supplier ID: S-0985</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">$18,750.00</div>
+                                    <div class="text-xs text-gray-500">USD</div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">Oct 14, 2023</div>
+                                    <div class="text-xs text-gray-500">Due: Oct 28, 2023</div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-warning-amber bg-opacity-10 text-warning-amber">Pending Approval</span>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="w-full bg-gray-200 rounded-full h-2 mr-2">
+                                            <div class="bg-success-green h-2 rounded-full" style="width: 88%"></div>
+                                        </div>
+                                        <span class="text-xs font-medium">88%</span>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm">
+                                    <div class="flex space-x-2">
+                                        <button class="p-1 rounded-full hover:bg-gray-100" title="View Details">
+                                            <i data-lucide="eye" class="w-4 h-4 text-gray-500"></i>
+                                        </button>
+                                        <button class="p-1 rounded-full hover:bg-gray-100" title="Approve">
+                                            <i data-lucide="check-circle" class="w-4 h-4 text-success-green"></i>
+                                        </button>
+                                        <button class="p-1 rounded-full hover:bg-gray-100" title="Reject">
+                                            <i data-lucide="x-circle" class="w-4 h-4 text-error-red"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 transition-colors cursor-pointer">
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <input type="checkbox" class="rounded text-corporate-blue focus:ring-corporate-blue mr-2">
+                                        <span class="font-medium text-gray-900">#INV-2023-0040</span>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center font-medium mr-2">BL</div>
+                                        <div>
+                                            <div class="text-sm font-medium text-gray-900">BioLab Solutions</div>
+                                            <div class="text-xs text-gray-500">Supplier ID: S-1104</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">$32,150.00</div>
+                                    <div class="text-xs text-gray-500">USD</div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">Oct 12, 2023</div>
+                                    <div class="text-xs text-gray-500">Due: Oct 26, 2023</div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-warning-amber bg-opacity-10 text-warning-amber">Pending Approval</span>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="w-full bg-gray-200 rounded-full h-2 mr-2">
+                                            <div class="bg-warning-amber h-2 rounded-full" style="width: 76%"></div>
+                                        </div>
+                                        <span class="text-xs font-medium">76%</span>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm">
+                                    <div class="flex space-x-2">
+                                        <button class="p-1 rounded-full hover:bg-gray-100" title="View Details">
+                                            <i data-lucide="eye" class="w-4 h-4 text-gray-500"></i>
+                                        </button>
+                                        <button class="p-1 rounded-full hover:bg-gray-100" title="Approve">
+                                            <i data-lucide="check-circle" class="w-4 h-4 text-success-green"></i>
+                                        </button>
+                                        <button class="p-1 rounded-full hover:bg-gray-100" title="Reject">
+                                            <i data-lucide="x-circle" class="w-4 h-4 text-error-red"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 transition-colors cursor-pointer">
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <input type="checkbox" class="rounded text-corporate-blue focus:ring-corporate-blue mr-2">
+                                        <span class="font-medium text-gray-900">#INV-2023-0039</span>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 rounded-full bg-red-100 text-red-800 flex items-center justify-center font-medium mr-2">GH</div>
+                                        <div>
+                                            <div class="text-sm font-medium text-gray-900">Global Healthcare</div>
+                                            <div class="text-xs text-gray-500">Supplier ID: S-0876</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">$15,800.00</div>
+                                    <div class="text-xs text-gray-500">USD</div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">Oct 10, 2023</div>
+                                    <div class="text-xs text-gray-500">Due: Oct 24, 2023</div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-warning-amber bg-opacity-10 text-warning-amber">Pending Approval</span>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="w-full bg-gray-200 rounded-full h-2 mr-2">
+                                            <div class="bg-success-green h-2 rounded-full" style="width: 95%"></div>
+                                        </div>
+                                        <span class="text-xs font-medium">95%</span>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm">
+                                    <div class="flex space-x-2">
+                                        <button class="p-1 rounded-full hover:bg-gray-100" title="View Details">
+                                            <i data-lucide="eye" class="w-4 h-4 text-gray-500"></i>
+                                        </button>
+                                        <button class="p-1 rounded-full hover:bg-gray-100" title="Approve">
+                                            <i data-lucide="check-circle" class="w-4 h-4 text-success-green"></i>
+                                        </button>
+                                        <button class="p-1 rounded-full hover:bg-gray-100" title="Reject">
+                                            <i data-lucide="x-circle" class="w-4 h-4 text-error-red"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="px-4 py-3 bg-gray-50 border-t border-gray-200 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                    <div class="text-sm text-gray-700 mb-2 sm:mb-0">
+                        Showing <span class="font-medium">1</span> to <span class="font-medium">4</span> of <span class="font-medium">24</span> results
+                    </div>
+                    <div class="flex justify-center sm:justify-end space-x-1">
+                        <button class="px-3 py-1 border border-gray-300 rounded-md text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            Previous
+                        </button>
+                        <button class="px-3 py-1 border border-gray-300 bg-corporate-blue text-white rounded-md text-sm">
+                            1
+                        </button>
+                        <button class="px-3 py-1 border border-gray-300 rounded-md text-sm hover:bg-gray-50">
+                            2
+                        </button>
+                        <button class="px-3 py-1 border border-gray-300 rounded-md text-sm hover:bg-gray-50">
+                            3
+                        </button>
+                        <button class="px-3 py-1 border border-gray-300 rounded-md text-sm hover:bg-gray-50">
+                            Next
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                <div class="p-4 border-b border-gray-200">
+                    <h2 class="text-lg font-semibold text-gray-800">Recent Approval Activity</h2>
+                </div>
+                <div class="divide-y divide-gray-200">
+                    <div class="p-4 hover:bg-gray-50 transition-colors">
+                        <div class="flex items-start">
+                            <div class="w-8 h-8 rounded-full bg-success-green bg-opacity-20 flex items-center justify-center mr-3">
+                                <i data-lucide="check" class="w-4 h-4 text-success-green"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                                    <p class="text-sm font-medium text-gray-900">
+                                        Invoice <span class="font-semibold">#INV-2023-0038</span> from <span class="font-semibold">MediPharma Inc.</span> was approved
+                                    </p>
+                                    <span class="text-xs text-gray-500 mt-1 sm:mt-0">2 hours ago</span>
+                                </div>
+                                <p class="text-sm text-gray-500 mt-1">Approved by: Sarah Johnson</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 hover:bg-gray-50 transition-colors">
+                        <div class="flex items-start">
+                            <div class="w-8 h-8 rounded-full bg-error-red bg-opacity-20 flex items-center justify-center mr-3">
+                                <i data-lucide="x" class="w-4 h-4 text-error-red"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                                    <p class="text-sm font-medium text-gray-900">
+                                        Invoice <span class="font-semibold">#INV-2023-0037</span> from <span class="font-semibold">BioLab Solutions</span> was rejected
+                                    </p>
+                                    <span class="text-xs text-gray-500 mt-1 sm:mt-0">3 hours ago</span>
+                                </div>
+                                <p class="text-sm text-gray-500 mt-1">Rejected by: Michael Chen - <span class="text-error-red">Pricing discrepancy</span></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 hover:bg-gray-50 transition-colors">
+                        <div class="flex items-start">
+                            <div class="w-8 h-8 rounded-full bg-success-green bg-opacity-20 flex items-center justify-center mr-3">
+                                <i data-lucide="check" class="w-4 h-4 text-success-green"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                                    <p class="text-sm font-medium text-gray-900">
+                                        Invoice <span class="font-semibold">#INV-2023-0036</span> from <span class="font-semibold">Pharma Health Ltd</span> was approved
+                                    </p>
+                                    <span class="text-xs text-gray-500 mt-1 sm:mt-0">5 hours ago</span>
+                                </div>
+                                <p class="text-sm text-gray-500 mt-1">Approved by: David Wilson</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 hover:bg-gray-50 transition-colors">
+                        <div class="flex items-start">
+                            <div class="w-8 h-8 rounded-full bg-corporate-blue bg-opacity-20 flex items-center justify-center mr-3">
+                                <i data-lucide="edit" class="w-4 h-4 text-corporate-blue"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                                    <p class="text-sm font-medium text-gray-900">
+                                        Invoice <span class="font-semibold">#INV-2023-0035</span> from <span class="font-semibold">Global Healthcare</span> was modified
+                                    </p>
+                                    <span class="text-xs text-gray-500 mt-1 sm:mt-0">Yesterday</span>
+                                </div>
+                                <p class="text-sm text-gray-500 mt-1">Modified by: Lisa Thompson - <span class="text-corporate-blue">Updated product codes</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 border-t border-gray-200 text-center">
+                    <button class="text-sm text-corporate-blue hover:text-blue-700 font-medium">View All Activity</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Invoice Details -->
+    <div id="invoice-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="p-4 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
+                <h3 class="text-lg font-bold text-gray-900">Invoice Details - #INV-2023-0042</h3>
+                <button id="close-modal" class="p-1 rounded-full hover:bg-gray-100">
+                    <i data-lucide="x" class="w-5 h-5 text-gray-500"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-500 mb-2">Vendor Information</h4>
+                        <div class="p-4 border border-gray-200 rounded-md">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center font-medium mr-3">PH</div>
+                                <div>
+                                    <p class="font-medium text-gray-900">Pharma Health Ltd</p>
+                                    <p class="text-sm text-gray-500">Supplier ID: S-1042</p>
+                                </div>
+                            </div>
+                            <div class="text-sm">
+                                <p class="mb-1">123 Pharma Street, Medical District</p>
+                                <p class="mb-1">Singapore, 238859</p>
+                                <p class="mb-1">contact@pharmahealth.com</p>
+                                <p>+65 6123 4567</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-500 mb-2">Invoice Summary</h4>
+                        <div class="p-4 border border-gray-200 rounded-md">
+                            <div class="grid grid-cols-2 gap-3 text-sm">
+                                <div>
+                                    <p class="text-gray-500">Invoice Number</p>
+                                    <p class="font-medium">#INV-2023-0042</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500">Invoice Date</p>
+                                    <p class="font-medium">Oct 15, 2023</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500">Due Date</p>
+                                    <p class="font-medium">Oct 30, 2023</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500">Total Amount</p>
+                                    <p class="font-medium">$24,500.00 USD</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500">Payment Terms</p>
+                                    <p class="font-medium">Net 15</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500">Status</p>
+                                    <p><span class="px-2 py-1 text-xs font-medium rounded-full bg-warning-amber bg-opacity-10 text-warning-amber">Pending Approval</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 class="text-sm font-medium text-gray-500 mb-2">Invoice Items</h4>
+                <div class="border border-gray-200 rounded-md overflow-hidden mb-6">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-50">
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Price</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-4 py-3 text-sm">PH-MED-1001</td>
+                                <td class="px-4 py-3 text-sm">Amoxicillin 500mg Capsules</td>
+                                <td class="px-4 py-3 text-sm">5000</td>
+                                <td class="px-4 py-3 text-sm">$1.20</td>
+                                <td class="px-4 py-3 text-sm font-medium">$6,000.00</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 text-sm">PH-MED-1042</td>
+                                <td class="px-4 py-3 text-sm">Paracetamol 500mg Tablets</td>
+                                <td class="px-4 py-3 text-sm">10000</td>
+                                <td class="px-4 py-3 text-sm">$0.45</td>
+                                <td class="px-4 py-3 text-sm font-medium">$4,500.00</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 text-sm">PH-MED-2010</td>
+                                <td class="px-4 py-3 text-sm">Omeprazole 20mg Capsules</td>
+                                <td class="px-4 py-3 text-sm">8000</td>
+                                <td class="px-4 py-3 text-sm">$0.75</td>
+                                <td class="px-4 py-3 text-sm font-medium">$6,000.00</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 text-sm">PH-MED-3005</td>
+                                <td class="px-4 py-3 text-sm">Metformin 500mg Tablets</td>
+                                <td class="px-4 py-3 text-sm">10000</td>
+                                <td class="px-4 py-3 text-sm">$0.80</td>
+                                <td class="px-4 py-3 text-sm font-medium">$8,000.00</td>
+                            </tr>
+                        </tbody>
+                        <tfoot class="bg-gray-50">
+                            <tr>
+                                <td colspan="4" class="px-4 py-2 text-sm font-medium text-right">Subtotal</td>
+                                <td class="px-4 py-2 text-sm font-medium">$24,500.00</td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" class="px-4 py-2 text-sm font-medium text-right">Tax (0%)</td>
+                                <td class="px-4 py-2 text-sm font-medium">$0.00</td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" class="px-4 py-2 text-sm font-bold text-right">Total</td>
+                                <td class="px-4 py-2 text-sm font-bold">$24,500.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-500 mb-2">MIGO Verification</h4>
+                        <div class="p-4 border border-gray-200 rounded-md">
+                            <div class="flex items-center mb-3">
+                                <div class="w-8 h-8 rounded-full bg-success-green bg-opacity-20 flex items-center justify-center mr-2">
+                                    <i data-lucide="check" class="w-4 h-4 text-success-green"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900">MIGO Reference: #MIGO-2023-0042</p>
+                                    <p class="text-sm text-success-green">All items verified successfully</p>
+                                </div>
+                            </div>
+                            <div class="text-sm">
+                                <p class="mb-1">Verification Date: Oct 16, 2023</p>
+                                <p class="mb-1">Verified By: System (Automated)</p>
+                                <p>Confidence Score: 92%</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-500 mb-2">OCR Processing</h4>
+                        <div class="p-4 border border-gray-200 rounded-md">
+                            <div class="flex items-center mb-3">
+                                <div class="w-8 h-8 rounded-full bg-success-green bg-opacity-20 flex items-center justify-center mr-2">
+                                    <i data-lucide="check" class="w-4 h-4 text-success-green"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900">OCR Processing Complete</p>
+                                    <p class="text-sm text-success-green">High confidence extraction</p>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <p class="text-sm font-medium mb-1">Overall Confidence: 92%</p>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-success-green h-2 rounded-full" style="width: 92%"></div>
+                                </div>
+                            </div>
+                            <div class="text-xs text-gray-500">
+                                <p>Processed: Oct 15, 2023 14:32:45</p>
+                                <p>Processing Time: 1.2 seconds</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 class="text-sm font-medium text-gray-500 mb-2">Approval Actions</h4>
+                <div class="p-4 border border-gray-200 rounded-md mb-6">
+                    <div class="mb-4">
+                        <label for="approval-comments" class="block text-sm font-medium text-gray-700 mb-1">Comments</label>
+                        <textarea id="approval-comments" rows="3" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-transparent" placeholder="Add your comments here..."></textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Digital Signature</label>
+                        <div class="border border-gray-300 rounded-md p-3 bg-gray-50">
+                            <div class="h-20 border border-dashed border-gray-300 rounded-md flex items-center justify-center">
+                                <p class="text-sm text-gray-500">Click to sign or drag your signature image here</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:justify-end space-y-2 sm:space-y-0 sm:space-x-2">
+                        <button class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors flex items-center justify-center">
+                            <i data-lucide="x" class="w-4 h-4 mr-2 text-error-red"></i>
+                            <span>Reject Invoice</span>
+                        </button>
+                        <button class="px-4 py-2 bg-success-green text-white rounded-md hover:bg-green-600 transition-colors flex items-center justify-center">
+                            <i data-lucide="check" class="w-4 h-4 mr-2"></i>
+                            <span>Approve Invoice</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <button class="text-sm text-gray-500 hover:text-gray-700 flex items-center">
+                        <i data-lucide="printer" class="w-4 h-4 mr-1"></i>
+                        Print Invoice
+                    </button>
+                    <button class="text-sm text-gray-500 hover:text-gray-700 flex items-center">
+                        <i data-lucide="download" class="w-4 h-4 mr-1"></i>
+                        Download PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-white rounded-lg shadow-lg border border-gray-200 w-80 transform translate-y-10 opacity-0 transition-all duration-300 z-50">
+        <div class="p-4 flex">
+            <div class="w-8 h-8 rounded-full bg-success-green bg-opacity-20 flex items-center justify-center mr-3">
+                <i data-lucide="check" class="w-4 h-4 text-success-green"></i>
+            </div>
+            <div class="flex-1">
+                <h4 class="text-sm font-medium text-gray-900">Invoice Approved</h4>
+                <p class="text-xs text-gray-500 mt-1">Invoice #INV-2023-0042 has been approved successfully.</p>
+            </div>
+            <button class="ml-3">
+                <i data-lucide="x" class="w-4 h-4 text-gray-400"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            
+            // Sidebar toggle for mobile
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.createElement('div');
+            overlay.className = 'fixed inset-0 bg-black bg-opacity-50 z-30 hidden';
+            document.body.appendChild(overlay);
+            
+            sidebarToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('-translate-x-full');
+                overlay.classList.toggle('hidden');
+            });
+            
+            overlay.addEventListener('click', () => {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            });
+            
+            // Modal functionality
+            const invoiceModal = document.getElementById('invoice-modal');
+            const closeModal = document.getElementById('close-modal');
+            const viewButtons = document.querySelectorAll('[title="View Details"]');
+            
+            viewButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    invoiceModal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+            
+            closeModal.addEventListener('click', () => {
+                invoiceModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            });
+            
+            // Toast notification demo
+            const approveButtons = document.querySelectorAll('[title="Approve"]');
+            const toast = document.getElementById('toast');
+            
+            approveButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Show toast
+                    toast.classList.remove('translate-y-10', 'opacity-0');
+                    
+                    // Hide toast after 3 seconds
+                    setTimeout(() => {
+                        toast.classList.add('translate-y-10', 'opacity-0');
+                    }, 3000);
+                });
+            });
+            
+            // Close toast on click
+            toast.querySelector('button').addEventListener('click', () => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+            });
+        });
+    </script>
+</body>
+</html>
